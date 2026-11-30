@@ -1,0 +1,60 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rugby – Admin</title>
+<style>
+body{margin:0;background:#16262a;color:#e9efe9;font:14px/1.4 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0f1c1f;padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:1px solid #2e4745}
+h1{font:700 18px Georgia,serif;margin:0}h2{font:700 16px Georgia,serif;margin:0 0 8px}
+main{max-width:1000px;margin:0 auto;padding:14px;display:grid;gap:16px}section{background:#1d3033;border-radius:8px;padding:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}label{display:flex;flex-direction:column;gap:2px;font-size:12.5px}
+input,select{font:inherit;padding:5px 7px;border-radius:5px;border:1px solid #46625d;background:#10201f;color:inherit;width:100%}
+button{font:inherit;cursor:pointer;background:#e8e1cf;color:#1b2326;border:0;border-radius:5px;padding:7px 12px;font-weight:600}button.sec{background:transparent;color:#e9efe9;border:1px solid #5d7a74}
+table{border-collapse:collapse;width:100%}td,th{padding:3px 4px;text-align:left;vertical-align:middle}th{font-size:12px;opacity:.75;white-space:nowrap}.num{min-width:48px}
+.warn{background:#4a3b12;border-radius:6px;padding:8px 10px;font-size:13px}.wrap{overflow-x:auto}a{color:#9fd0c6}.note{opacity:.75;font-size:12.5px;margin:6px 0 0}
+</style></head><body>
+<header><h1>Rugby – Admin</h1><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a href="joueurs.html">Joueurs : import et filtres</a><a href="index.html">← Ouvrir le jeu</a><button class="sec" onclick="location.reload()">Annuler les modifications</button><button id="exp">Télécharger surcharge.js</button></div></header>
+<main><div class="warn">Page réservée à l'administration. Tes modifications restent dans ce navigateur : elles ne changent le jeu qu'après avoir téléchargé <b>surcharge.js</b> et l'avoir ajouté à ton dépôt, à côté de <b>index.html</b>. Pense à télécharger régulièrement : fermer cette page efface les modifications non exportées.</div>
+<section><h2>Règles du match</h2><div class="grid" id="s-reg"></div></section>
+<section><h2>Actions d'attaque</h2><div class="wrap"><table id="s-att"></table></div></section>
+<section><h2>Matrice des confrontations</h2><div class="wrap"><table id="s-m"></table></div><p class="note">Bonus ou malus (en points de %) sur la réussite de l'attaque, selon la stat offensive (en ligne) et la posture défensive choisie (en colonne).</p></section>
+<section><h2>Raretés des cartes</h2><div class="wrap"><table id="s-rar"></table></div></section>
+<section><h2>Boosters et récompenses</h2><div class="grid" id="s-boo"></div></section>
+<section><h2>Base de données joueurs</h2>
+<p class="note" style="margin:0 0 8px">Si Supabase est configuré (fichier <b>supabase-config.js</b>), la base est la table « joueurs » de Supabase, à modifier dans son « Table Editor ». Sinon, la base est le fichier <b>joueurs.csv</b>, à modifier dans Excel ou Google Sheets (enregistrer en « CSV UTF-8 », séparateur « ; »). Place-le à côté de <b>index.html</b>, et les images dans le dossier <b>photos</b> (colonne « photo » : par exemple photos/dupont.jpg).</p>
+<div id="s-base"></div>
+<div class="grid" style="margin-top:10px;align-items:end"><div><button id="dl-csv">Télécharger la base actuelle (CSV)</button></div><label>Vérifier un fichier CSV avant de le publier<input type="file" id="chk" accept=".csv,text/csv"></label></div><div id="chk-res"></div></section></main>
+<script src="donnees.js"></script><script src="supabase-config.js"></script><script src="base.js"></script><script src="surcharge.js"></script>
+<script>
+const $=id=>document.getElementById(id),N=(v,a,b)=>Math.min(b,Math.max(a,parseFloat(v)||0)),gv=n=>(0,eval)(n),sv=(n,v)=>(0,eval)(n+'='+v),esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const REG=[['PAR_MI_TEMPS','Actions par mi-temps',1,60,1],['HOLE_BONUS','Bonus d\'attaque si défense désorganisée',0,50,1],['SPEC_BONUS','Bonus de spécialité',0,40,1],['ECART','Poids d\'un point d\'écart de stat',0,10,.5],['DEPLACEMENT_MAX','Déplacement max par action (0 à 1)',.05,1,.05],['SEUIL_PLACE','Distance « joueur en place » (0 à 1)',.02,.5,.01],['MIN_EN_PLACE','Défenseurs en place minimum (sur 15)',0,15,1],['REC_BASE','Récupération au sol : chance de base (%)',0,50,1],['REC_K','Récupération au sol : poids du Contest',0,10,.5],['INT_BASE','Interception : chance de base (%)',0,50,1],['INT_K','Interception : poids de l\'Anticipation',0,10,.5],['PRESS_MALUS','Malus du receveur après un jeu au pied de pression',0,40,1],['TIR_BASE','Tir au but : chance de base (%)',0,60,1],['TIR_K','Tir au but : poids de la stat Tir au but',0,15,.5],['DIST_FREE','Pénalité : distance sans malus (m)',0,50,1],['DIST_K','Pénalité : malus par mètre au-delà',0,5,.1],['DIST_MAX','Pénalité : distance maximale du tir (m)',20,80,1],['PEN_CHANCE','Pénalité : chance de faute de la défense (%)',0,50,1],['MEL_SENS','Mêlée : sensibilité à l\'écart des packs',0,5,.5]];
+const A=Object.keys(ATT),D=Object.keys(MATRICE),P4=Object.keys(MATRICE.pu),RK=Object.keys(RARETES);
+const inp=(at,v,a,b,s)=>`<input type="number" ${at} min="${a}" max="${b}" step="${s}" value="${v}">`;
+function renderAll(){
+ $('s-reg').innerHTML=REG.map(([n,l,a,b,s])=>`<label>${l}${inp('data-r="'+n+'"',gv(n),a,b,s)}</label>`).join('');
+ $('s-att').innerHTML='<tr><th>Action</th><th>Stat offensive</th><th>Réussite de base (%)</th><th>Gain min (m)</th><th>Gain max (m)</th></tr>'+A.map(a=>`<tr><td>${LIB[a]}</td><td>${STATS[ATT[a].s]}</td><td>${inp(`data-a="${a}" data-f="b"`,ATT[a].b,5,95,1)}</td><td>${inp(`data-a="${a}" data-f="g0"`,ATT[a].g[0],0,60,1)}</td><td>${inp(`data-a="${a}" data-f="g1"`,ATT[a].g[1],0,60,1)}</td></tr>`).join('');
+ $('s-m').innerHTML='<tr><th>Attaque \\ Défense</th>'+P4.map(p=>`<th>${STATS[p]}</th>`).join('')+'</tr>'+D.map(d=>`<tr><td>${STATS[d]}</td>`+P4.map(p=>`<td>${inp(`data-m="${d}" data-x="${p}"`,MATRICE[d][p],-40,40,1)}</td>`).join('')+'</tr>').join('');
+ $('s-rar').innerHTML='<tr><th>Rareté</th><th>Bonus de stats</th><th>Chance de spécialité aléatoire (0 à 1)</th><th>Poids de tirage</th></tr>'+RK.map(k=>`<tr><td>${RARETES[k].n}</td><td>${inp(`data-q="${k}" data-f="b"`,RARETES[k].b,0,5,1)}</td><td>${inp(`data-q="${k}" data-f="sp"`,RARETES[k].sp,0,1,.05)}</td><td>${inp(`data-q="${k}" data-f="w"`,RARETES[k].w,0,100,1)}</td></tr>`).join('');
+ $('s-boo').innerHTML=`<label>Cartes par booster${inp('data-o="cartes"',BOOSTER.cartes,1,15,1)}</label><label>Boosters de départ (doit diviser 15)<select data-o="depart">${[1,3,5,15].map(v=>`<option${v===BOOSTER.depart?' selected':''}>${v}</option>`).join('')}</select></label>`+['victoire','nul','defaite'].map(k=>`<label>Boosters gagnés : ${k}${inp('data-w="'+k+'"',RECOMPENSES[k],0,10,1)}</label>`).join('');
+ PRET.then(renderBase)}
+function diagSupabase(){if(SOURCE_BASE==='Supabase')return '';const K=(typeof SUPABASE!=='undefined'&&SUPABASE.key)?String(SUPABASE.key).trim():'';
+  return `<p class="warn"><b>Supabase n'a pas été utilisé.</b> ${esc(ERREUR_SUPABASE||'Raison inconnue.')}<br><small>Adresse lue : ${esc(baseSupabase()||'(vide)')} · Clé lue : ${K?esc(K.slice(0,8))+'… ('+K.length+' caractères)':'(vide)'}</small></p>`}
+function renderBase(){$('s-base').innerHTML=`<p>Base chargée : <b>${esc(SOURCE_BASE)}</b> — ${POOL.length} joueurs.</p>`+diagSupabase()+(ERREURS_BASE.length?`<p class="warn">${ERREURS_BASE.length} problème(s) dans joueurs.csv : ces lignes sont ignorées par le jeu. Utilise la vérification ci-dessous.</p>`:'')+tableBilan(POOL)}
+$('dl-csv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([versCSV(POOL)],{type:'text/csv;charset=utf-8'}));a.download='joueurs.csv';a.click()};
+$('chk').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const {joueurs,erreurs}=lireJoueurs(decoder(r.result));
+  $('chk-res').innerHTML=`<p><b>${joueurs.length}</b> joueur(s) valide(s), <b>${erreurs.length}</b> problème(s).${POSTES.every(p=>joueurs.some(j=>j.num===p[0]))?'':' <span style="color:#ff8a7e">Il manque au moins un poste : le jeu ignorera ce fichier.</span>'}</p>`+(erreurs.length?'<ul>'+erreurs.slice(0,80).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'')+tableBilan(joueurs)};r.readAsArrayBuffer(f)};
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset||{},v=t.value;
+ if(d.r){const g=REG.find(x=>x[0]===d.r);sv(d.r,N(v,g[2],g[3]))}
+ else if(d.a){const x=ATT[d.a];if(d.f==='b')x.b=N(v,5,95);else x.g[d.f==='g0'?0:1]=N(v,0,60)}
+ else if(d.m)MATRICE[d.m][d.x]=N(v,-40,40);
+ else if(d.q)RARETES[d.q][d.f]=N(v,0,d.f==='sp'?1:d.f==='b'?5:100);
+ else if(d.o)BOOSTER[d.o]=+v;
+ else if(d.w)RECOMPENSES[d.w]=N(v,0,10);
+});
+function genere(){const L=['/* Généré par admin.html : à placer dans le même dossier que index.html */'];
+ L.push(REG.map(([n])=>n+'='+gv(n)).join(';')+';');
+ L.push('Object.assign(BOOSTER,'+JSON.stringify(BOOSTER)+');Object.assign(RECOMPENSES,'+JSON.stringify(RECOMPENSES)+');');
+ for(const k of RK){const {b,sp,w}=RARETES[k];L.push(`Object.assign(RARETES[${JSON.stringify(k)}],${JSON.stringify({b,sp,w})});`)}
+ for(const a of A){const {b,g}=ATT[a];L.push(`Object.assign(ATT[${JSON.stringify(a)}],${JSON.stringify({b,g})});`)}
+ for(const d of D)L.push(`Object.assign(MATRICE[${JSON.stringify(d)}],${JSON.stringify(MATRICE[d])});`)
+ return L.join('\n')+'\n'}
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([genere()],{type:'text/javascript'}));a.download='surcharge.js';a.click()};
+renderAll();
+</script></body></html>
