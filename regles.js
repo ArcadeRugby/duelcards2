@@ -1,11 +1,16 @@
-/* ====== RÈGLES DE DUEL v3 : posture qui contre + comparaison de stats ====== */
+/* ====== RÈGLES DE DUEL v4 : posture qui contre + comparaison de stats ====== */
 (function(){
-const CONTRES={Percussion:'pl',Duel:'mo',Passe:'an',Conservation:'co',PiedTactique:'mo',PiedPression:'an'};
+const CONTRES={Percussion:'pl',Duel:'mo',Passe:'an',Conservation:'co',PiedTactique:'an'};
 const SPE_PTS=1.5,TROU_PTS=1.5,PRESS_PTS=1; // bonus/malus en points de stat (échelle de 10)
 const VOL={Percussion:'Plaquage dominant : ballon perdu !',Duel:'La course est coupée : ballon récupéré !',Passe:'Interception !',
- Conservation:'Ballon récupéré au sol, turnover !',PiedTactique:'Coup de pied contré et récupéré par la défense !',PiedPression:'Coup de pied contré et récupéré par la défense !'};
-const ech=(c,d)=>Math.max(...CLES.map(k=>Math.max(c.st[k],d.st[k])))>10?10:1; // détecte stats sur 10 ou sur 100
+ Conservation:'Ballon récupéré au sol, turnover !',PiedTactique:'Coup de pied contré et récupéré par la défense !'};
+const ech=(c,d)=>Math.max(...CLES.map(k=>Math.max(c.st[k],d.st[k])))>10?10:1;
 const fmt=x=>Math.round(x*10)/10;
+
+/* un seul coup de pied */
+delete ATT.PiedPression;LIB.PiedTactique='Coup de pied';
+aiAtt=function(){const w={Percussion:30,Duel:15,Passe:25,Conservation:10,PiedTactique:15};
+  if(S.pos<25)w.PiedTactique+=40;if(S.pos>75){w.Percussion+=25;w.PiedTactique=0}return pick(w)};
 
 play=function(choice){
   if(S.busy||S.end)return;S.busy=true;document.querySelectorAll('#acts button').forEach(b=>b.disabled=true);
@@ -23,7 +28,7 @@ play=function(choice){
     if(Dv>A){flip=true;msg+=VOL[a]}else msg+='Le ballon reste à l\'attaque.';
   }else{
     const f=cl(1+m/20+0.06*(A-Dv)/E,.5,1.5),gain=Math.max(1,Math.round(R(...X.g)*f));
-    if(X.kick){S.pos=Math.min(S.pos+gain,97);flip=true;msg+=`Réussi : ${gain} m gagnés au pied.`;if(X.press){S.press=true;msg+=' Pression sur le receveur !'}}
+    if(X.kick){S.pos=Math.min(S.pos+gain,97);flip=true;msg+=`Réussi : ${gain} m gagnés au pied.`}
     else{S.pos+=gain;msg+=`Réussi : +${gain} m.`;S.hole=(po==='co'||po==='an');if(S.hole)msg+=' La défense est désorganisée !';if(a==='Conservation')S.hole=false;pass=a==='Passe';
       if(po==='co'&&R(1,100)<=PEN_CHANCE){S.pen=true;msg+=' Faute de la défense dans le regroupement : pénalité !'}}
   }
@@ -34,9 +39,8 @@ play=function(choice){
   S.n++;suite(msg);
 };
 
-/* rappel des contres sous l'action */
 const sec=document.querySelector('#s-match>section'),lg=document.createElement('div');
 lg.style.cssText='order:5;font-size:11.5px;opacity:.8;text-align:center;max-width:70ch';
-lg.innerHTML='<b>Contres</b> : 💥 Percussion ↔ 🧱 Plaquage · ⚡ Duel ↔ 🌀 Mobilité · 🏉 Passe ↔ 👁️ Anticipation · 🛡️ Conservation ↔ ✊ Contest · 🦶 Pied tactique ↔ 🌀 Mobilité · 🎯 Pied de pression ↔ 👁️ Anticipation.<br>Bonne posture = pas d\'avancée ; si sa stat dépasse la tienne, il récupère le ballon.';
+lg.innerHTML='<b>Contres</b> : 💥 Percussion ↔ 🧱 Plaquage · ⚡ Duel ↔ 🌀 Mobilité · 🏉 Passe ↔ 👁️ Anticipation · 🛡️ Conservation ↔ ✊ Contest · 🦶 Coup de pied ↔ 👁️ Anticipation.<br>Bonne posture = pas d\'avancée ; si sa stat dépasse la tienne, il récupère le ballon.';
 sec.appendChild(lg);
 })();
