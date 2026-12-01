@@ -15,8 +15,8 @@ const decoder=buf=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)
 /* ====== ADAPTATEUR : colonnes de la base (Nom, Poste, Profil, Puissance…) -> joueurs du jeu ====== */
 const cleNorm=s=>norm(s).replace(/[^a-z0-9]/g,'');
 const ALIAS={id:['id'],nom:['nom','name'],poste:['poste','position'],pu:['puissance'],vi:['vitesse'],te:['technique'],pi:['jeuaupied'],
- pl:['plaquage'],mo:['mobilite'],an:['anticipation'],co:['contest'],me:['melee'],la:['lancerentouche','lancer'],de:['detente'],tb:['tiraubut'],
- glob:['noteglobale'],note:['noteattribuee'],profil:['profil'],sp:['specialite'],naiss:['datedenaissance','naissance'],poids:['poids'],taille:['taille'],
+ pl:['plaquage'],mo:['mobilite'],an:['anticipation'],co:['contest'],me:['melee'],la:['lancerentouche','lancertouche','lancer'],de:['detente'],tb:['tiraubut','tirbut'],
+ glob:['noteglobale'],note:['noteattribuee'],profil:['profil'],sp:['specialite'],naiss:['datedenaissance','datenaissance','naissance'],poids:['poids'],taille:['taille'],
  nat:['nationalite'],club:['clubactuel','club'],photo:['photo'],rar:['rarete']};
 const flt=v=>{const x=parseFloat(String(v==null?'':v).replace(',','.'));return isNaN(x)?NaN:x};
 const tailleCm=v=>{const x=flt(v);return isNaN(x)?null:Math.round(x<3?x*100:x)};
@@ -81,6 +81,8 @@ function ph(p){const ini=String(p.nom||'?').split(/\s+/).map(w=>w[0]||'').join('
   return 'data:image/svg+xml,'+encodeURIComponent(svg).replace(/'/g,'%27')}
 /* adresse de base du projet Supabase : tolère un « / » final ou un « /rest/v1 » collé par erreur */
 const baseSupabase=()=>{const S=typeof SUPABASE!=='undefined'?SUPABASE:null;return S&&S.url?String(S.url).trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,'').replace(/\/+$/,''):''};
+/* table Supabase lue par le jeu (seuls les joueurs avec une note globale, donc avec des stats, sont chargés) */
+const TABLE_JOUEURS='joueurs_v2';
 const photoDef=p=>baseSupabase()?baseSupabase()+'/storage/v1/object/public/photos/'+encodeURIComponent(p.id)+'.jpg':ph(p);
 const avatar=(p,cls)=>`<img class="${cls}" src="${escH(p.photo||photoDef(p))}" alt="${escH(p.nom)}" title="${escH(p.nom)}" onerror="this.onerror=null;this.src='${ph(p)}'">`;
 /* chargement au démarrage : Supabase si configuré, sinon joueurs.csv, sinon base générée automatiquement */
@@ -90,14 +92,14 @@ const cleSecrete=K=>{if(/^sb_secret_/.test(K))return true;try{return JSON.parse(
 async function depuisSupabase(){const U=baseSupabase(),K=(typeof SUPABASE!=='undefined'&&SUPABASE.key?String(SUPABASE.key).trim():'');if(!U||!K)return null;
   if(cleSecrete(K))throw new Error('La clé collée dans supabase-config.js est une clé SECRÈTE. Elle ne doit jamais figurer dans le jeu : remplace-la par la clé publique (« publishable » ou « anon ») et révoque la clé secrète dans Supabase.');
   const h={apikey:K};if(!K.startsWith('sb_'))h.Authorization='Bearer '+K;let tout=[];
-  for(let off=0;;off+=1000){const r=await fetch(`${U}/rest/v1/joueurs?select=*&order=id&limit=1000&offset=${off}`,{headers:h});
+  for(let off=0;;off+=1000){const r=await fetch(`${U}/rest/v1/${TABLE_JOUEURS}?select=*&note_globale=not.is.null&order=id&limit=1000&offset=${off}`,{headers:h});
     if(!r.ok){let d='';try{d=(await r.text()).slice(0,300)}catch(e){}throw new Error('HTTP '+r.status+(d?' — '+d:''))}const p=await r.json();tout=tout.concat(p);if(p.length<1000)break}
   return validerLignes(tout,1)}
 async function depuisCSV(){const r=await fetch('joueurs.csv',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return lireJoueurs(decoder(await r.arrayBuffer()))}
 const complet=res=>res&&POSTES.every(p=>res.joueurs.some(j=>j.num===p[0]));
 const PRET=(async()=>{let res=null,src='';
   try{res=await depuisSupabase();src='Supabase';if(!res)ERREUR_SUPABASE='Le fichier supabase-config.js est vide ou introuvable : adresse ou clé manquante.'}catch(e){ERREUR_SUPABASE=String(e.message||e);console.warn('Supabase indisponible :',ERREUR_SUPABASE);res=null}
-  if(!complet(res)){if(res){ERREUR_SUPABASE='La table « joueurs » a été lue mais ne contient pas au moins un joueur valide par poste ('+res.joueurs.length+' valide(s), '+res.erreurs.length+' problème(s)).'+(res.joueurs.length+res.erreurs.length===0?' Elle est vide, ou la règle de lecture publique manque.':' Premier problème : '+(res.erreurs[0]||''));console.warn('Supabase :',ERREUR_SUPABASE)}res=null;
+  if(!complet(res)){if(res){ERREUR_SUPABASE='La table « '+TABLE_JOUEURS+' » a été lue mais ne contient pas au moins un joueur valide par poste ('+res.joueurs.length+' valide(s), '+res.erreurs.length+' problème(s)).'+(res.joueurs.length+res.erreurs.length===0?' Elle est vide, ou la règle de lecture publique manque.':' Premier problème : '+(res.erreurs[0]||''));console.warn('Supabase :',ERREUR_SUPABASE)}res=null;
     try{res=await depuisCSV();src='joueurs.csv'}catch(e){console.info('joueurs.csv non chargé ('+(e.message||e)+')');res=null}}
   if(res){ERREURS_BASE=res.erreurs;if(res.erreurs.length)console.warn(src+' : '+res.erreurs.length+' problème(s)',res.erreurs.slice(0,10));
     if(complet(res)){POOL.splice(0,POOL.length,...res.joueurs);SOURCE_BASE=src}else console.warn(src+' ignoré : il faut au moins un joueur valide par poste.')}})();
