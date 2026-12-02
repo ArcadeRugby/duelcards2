@@ -20,10 +20,13 @@ function setRole(k,v){const r=getRoles(),old=r[k],lin=['lanceur','saut1','saut2'
 function rolesUI(){const xv=buildXV(),r=getRoles();
   $('x-roles').innerHTML=ROLES_DEF.map(([k,l,s])=>`<label>${l}<select data-r="${k}">${xv.map((p,i)=>`<option value="${i}"${r[k]===i?' selected':''}>n°${i+1} ${p.nom} — ${STATS[s]} ${p.st[s]}</option>`).join('')}</select></label>`).join('');
   document.querySelectorAll('#x-roles select').forEach(s=>s.onchange=()=>setRole(s.dataset.r,+s.value))}
+/* Lignes du terrain affichées (numéros de poste) : avants, demis, 3/4, arrière */
+const LIGNES_XV=[[1,2,3],[4,5],[6,8,7],[9,10],[11,12,13,14],[15]];
 function xvPage(){const ids=idsXV();rolesUI();$('x-note').textContent='Aucun malus automatique : un joueur hors poste garde ses stats, c\'est à toi de juger s\'il convient.';
-  $('x-grid').innerHTML=ids.map((id,i)=>{const k=carteDe(id);return `<button class="slot${i===sel?' sel':''}" data-i="${i}" style="--c:${RARETES[k.rar].c}"><b>n°${i+1} ${POSTES[i][1]}</b><br>${k.nom}<br><small>${RARETES[k.rar].n} · total ${tot(k)}${k.num!==i+1?' · <span class="hp">hors poste</span>':''}</small></button>`}).join('');
-  document.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;xvPage()});
-  if(sel<0){$('x-pick').innerHTML='<p class="note">Clique sur un poste pour changer son titulaire.</p>';return}
+  $('x-grid').innerHTML=LIGNES_XV.map(ligne=>`<div class="xvrow">${ligne.map(n=>{const i=n-1,k=carteDe(ids[i]);
+    return `<button class="xvp${i===sel?' sel':''}" data-i="${i}" style="--c:${RARETES[k.rar].c}" title="${escH(POSTES[i][1])} · ${RARETES[k.rar].n} · total ${tot(k)}">${avatar(k,'xvr')}<span><span class="xvn">${n}</span> ${escH(k.nom)}</span>${k.num!==n?'<span class="hp">hors poste</span>':''}</button>`}).join('')}</div>`).join('');
+  document.querySelectorAll('.xvp').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;xvPage()});
+  if(sel<0){$('x-pick').innerHTML='<p class="note">Clique sur un joueur du terrain pour changer son titulaire.</p>';return}
   const n=sel+1,l=[...new Set(CAR.cartes)].map(carteDe).filter(Boolean).sort((a,b)=>(b.num===n)-(a.num===n)||tot(b)-tot(a));
   $('x-pick').innerHTML=`<h3>n°${n} ${POSTES[sel][1]} : choisis un joueur</h3>`+l.map(k=>{const q=ids.indexOf(k.id);return `<button class="opt" data-id="${k.id}" style="--c:${RARETES[k.rar].c}"><span>${k.nom} <small>n°${k.num} ${k.poste}${k.num!==n?' · hors poste':''}${q>=0&&q!==sel?' · titulaire n°'+(q+1):''}${q===sel?' · en place':''}</small></span><b>${RARETES[k.rar].n} · A ${k.st.pu}/${k.st.vi}/${k.st.te}/${k.st.pi} · D ${k.st.pl}/${k.st.mo}/${k.st.an}/${k.st.co}</b></button>`}).join('');
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choisir(b.dataset.id))}
