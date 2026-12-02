@@ -27,9 +27,35 @@ function xvPage(){const ids=idsXV();rolesUI();$('x-note').textContent='Aucun mal
     return `<button class="xvp${i===sel?' sel':''}" data-i="${i}" style="--c:${RARETES[k.rar].c}" title="${escH(POSTES[i][1])} · ${RARETES[k.rar].n} · total ${tot(k)}">${avatar(k,'xvr')}<span><span class="xvn">${n}</span> ${escH(k.nom)}</span>${k.num!==n?'<span class="hp">hors poste</span>':''}</button>`}).join('')}</div>`).join('');
   document.querySelectorAll('.xvp').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;xvPage()});
   if(sel<0){$('x-pick').innerHTML='<p class="note">Clique sur un joueur du terrain pour changer son titulaire.</p>';return}
-  const n=sel+1,l=[...new Set(CAR.cartes)].map(carteDe).filter(Boolean).sort((a,b)=>(b.num===n)-(a.num===n)||tot(b)-tot(a));
-  $('x-pick').innerHTML=`<h3>n°${n} ${POSTES[sel][1]} : choisis un joueur</h3>`+l.map(k=>{const q=ids.indexOf(k.id);return `<button class="opt" data-id="${k.id}" style="--c:${RARETES[k.rar].c}"><span>${k.nom} <small>n°${k.num} ${k.poste}${k.num!==n?' · hors poste':''}${q>=0&&q!==sel?' · titulaire n°'+(q+1):''}${q===sel?' · en place':''}</small></span><b>${RARETES[k.rar].n} · A ${k.st.pu}/${k.st.vi}/${k.st.te}/${k.st.pi} · D ${k.st.pl}/${k.st.mo}/${k.st.an}/${k.st.co}</b></button>`}).join('');
-  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choisir(b.dataset.id))}
+  pickUI()}
+/* ====== Filtres de la liste des joueurs disponibles (panneau de droite) ====== */
+const FILT={poste:'all',amin:'',amax:'',tmin:'',tmax:'',nat:''};
+const GROUPES_XV={g1:['Première ligne (1-3)',[1,2,3]],g2:['Deuxième ligne (4-5)',[4,5]],g3:['Troisième ligne (6-8)',[6,7,8]],g4:['Demis (9-10)',[9,10]],g5:['Trois-quarts (11-15)',[11,12,13,14,15]]};
+function filtreOK(k,n){const f=FILT;
+  if(f.poste==='cur'&&k.num!==n)return false;
+  if(f.poste[0]==='p'&&k.num!==+f.poste.slice(1))return false;
+  if(f.poste[0]==='g'&&!GROUPES_XV[f.poste][1].includes(k.num))return false;
+  const dans=(v,mn,mx)=>{if(mn===''&&mx==='')return true;v=+v;if(!v)return false;return (mn===''||v>=+mn)&&(mx===''||v<=+mx)};
+  return dans(k.age,f.amin,f.amax)&&dans(k.taille,f.tmin,f.tmax)&&(!f.nat||k.nat===f.nat)}
+function pickUI(){const n=sel+1,tous=[...new Set(CAR.cartes)].map(carteDe).filter(Boolean);
+  const nats=[...new Set(tous.map(k=>k.nat).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'fr'));
+  const opt=(v,l,cur)=>`<option value="${v}"${cur===v?' selected':''}>${escH(l)}</option>`;
+  $('x-pick').innerHTML=`<div class="xvf" id="x-filt">
+    <label class="full">Poste<select data-f="poste">${opt('all','Tous les postes',FILT.poste)}${opt('cur','Poste en cours : n°'+n+' '+POSTES[sel][1],FILT.poste)}${Object.entries(GROUPES_XV).map(([g,[l]])=>opt(g,l,FILT.poste)).join('')}${POSTES.map(([num,l])=>opt('p'+num,'n°'+num+' '+l,FILT.poste)).join('')}</select></label>
+    <label class="full">Nationalité<select data-f="nat">${opt('','Toutes',FILT.nat)}${nats.map(x=>opt(x,x,FILT.nat)).join('')}</select></label>
+    <label>Âge min<input type="number" min="0" data-f="amin" value="${FILT.amin}"></label><label>Âge max<input type="number" min="0" data-f="amax" value="${FILT.amax}"></label>
+    <label>Taille min (cm)<input type="number" min="0" data-f="tmin" value="${FILT.tmin}"></label><label>Taille max (cm)<input type="number" min="0" data-f="tmax" value="${FILT.tmax}"></label>
+    <button class="ghost full" id="x-fr">Réinitialiser les filtres</button></div>
+    <h3 id="x-ttl"></h3><div class="xvlist" id="x-list"></div>`;
+  document.querySelectorAll('#x-filt [data-f]').forEach(e=>e.oninput=()=>{FILT[e.dataset.f]=e.value;listeX()});
+  $('x-fr').onclick=()=>{Object.assign(FILT,{poste:'all',amin:'',amax:'',tmin:'',tmax:'',nat:''});pickUI()};
+  listeX()}
+function listeX(){const ids=idsXV(),n=sel+1;
+  const l=[...new Set(CAR.cartes)].map(carteDe).filter(Boolean).filter(k=>filtreOK(k,n)).sort((a,b)=>(b.num===n)-(a.num===n)||tot(b)-tot(a));
+  $('x-ttl').textContent=`n°${n} ${POSTES[sel][1]} : choisis un joueur (${l.length})`;
+  $('x-list').innerHTML=l.length?l.map(k=>{const q=ids.indexOf(k.id),bio=[k.age&&k.age+' ans',k.taille&&k.taille+' cm',k.nat].filter(Boolean).map(escH).join(' · ');
+    return `<button class="opt" data-id="${k.id}" style="--c:${RARETES[k.rar].c}"><span>${k.nom} <small>n°${k.num} ${k.poste}${k.num!==n?' · hors poste':''}${q>=0&&q!==sel?' · titulaire n°'+(q+1):''}${q===sel?' · en place':''}</small>${bio?`<br><small>${bio}</small>`:''}</span><b>${RARETES[k.rar].n} · A ${k.st.pu}/${k.st.vi}/${k.st.te}/${k.st.pi} · D ${k.st.pl}/${k.st.mo}/${k.st.an}/${k.st.co}</b></button>`}).join(''):'<p class="note">Aucun joueur ne correspond à ces filtres.</p>';
+  document.querySelectorAll('#x-list .opt').forEach(b=>b.onclick=()=>choisir(b.dataset.id))}
 function choisir(id){const ids=idsXV(),q=ids.indexOf(id),old=ids[sel];
   if(q!==sel){const used=ids.filter(x=>x===id).length,own=CAR.cartes.filter(x=>x===id).length;if(q>=0&&used>=own)ids[q]=old;ids[sel]=id}
   CAR.xv=ids;sauve();sel=-1;xvPage()}
