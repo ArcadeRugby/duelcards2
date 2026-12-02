@@ -73,10 +73,15 @@ th,td{padding:6px 10px;text-align:left;border-bottom:1px solid #2e4745;white-spa
 .xvr{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#2b3a63;border:3px solid var(--c);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;flex:none}
 .xvn{color:#ff7b6e;font-weight:700}
 .xvp .hp{color:#ff8a7e;font-size:11px}
-.xvside{display:grid;gap:10px;background:#14213d;border-radius:12px;padding:10px;max-height:80vh;overflow:auto;align-content:start}
+.xvside{display:grid;gap:10px;background:#14213d;border-radius:12px;padding:10px;align-content:start}
 .xvside details{background:#22315a;border-radius:8px;padding:8px 10px}
 .xvside summary{cursor:pointer;font-weight:600;font-size:14px}
 .xvside details .roles{margin-top:8px}
+.xvf{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#22315a;border-radius:8px;padding:8px}
+.xvf label{flex-direction:column;align-items:stretch;gap:2px;font-size:12px}
+.xvf .full{grid-column:1/-1}
+.xvf input,.xvf select{width:100%;font:inherit;padding:5px;border-radius:6px;border:0}
+.xvlist{display:grid;gap:6px;max-height:50vh;overflow:auto}
 </style></head><body>
 <section class="screen on" id="s-home"><div class="center"><h1 class="logo">RUGBY</h1><p class="sub">Un jeu de rugby tactique, tour par tour</p><button class="big" data-go="menu">Commencer</button></div></section>
 <section class="screen" id="s-menu"><div class="center"><h2>Menu principal</h2><div class="stack">
