@@ -51,3 +51,15 @@
 .rc-t-legendaire .rc-foot .rc-nat{font-style:normal}
 .rc-t-legendaire .rc-foot .rc-dev{font-weight:600}
 .rc-t-epique .rc-num{display:grid;place-items:center;aspect-ratio:1;min-width:0;width:2.4em;padding:0}
+
+/* ---------- Intégration dans le jeu ---------- */
+.rc-card{line-height:1.15;text-align:left}
+.rc-calme .rc-shine{display:none}
+.carte.rc{width:200px;height:277px}
+.carte.rc .rc-shine{display:none}
+.face.rcface{padding:0;border:0;background:transparent}
+.rcmatch{display:flex;justify-content:center}
+.rcmatch.me .rc-card{outline:3px solid #2f6fe4;outline-offset:2px}
+.rcmatch.ai .rc-card{outline:3px solid #d9473b;outline-offset:2px}
+.rcwrap{position:relative;display:inline-block}
+.rcwrap .badge{z-index:5;top:auto;right:6px;bottom:26%}
