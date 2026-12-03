@@ -1,0 +1,53 @@
+/* Cartes joueurs duelcards2 : 4 raretés (commun, rare, épique, légendaire).
+   Toutes les classes commencent par rc- pour ne pas entrer en conflit avec le reste du jeu. */
+.rc-card,.rc-card *{box-sizing:border-box}
+/* ---------- carte ---------- */
+.rc-card{width:var(--rc-w,280px);aspect-ratio:1065/1477;font-size:calc(var(--rc-w,280px)/20);padding:var(--bw);border-radius:.9em;background:var(--frame);position:relative;overflow:hidden;box-shadow:var(--shadow);font-family:var(--font)}
+.rc-in{height:100%;border-radius:calc(.9em - var(--bw));overflow:hidden;display:flex;flex-direction:column;background:var(--head)}
+.rc-head{flex:0 0 11%;display:flex;align-items:center;gap:.5em;padding:0 .5em;background:var(--head);color:var(--hink);position:relative;z-index:2}
+.rc-side{position:absolute;left:.5em;top:.5em;z-index:2;display:flex;flex-direction:column;align-items:center;gap:.45em}
+.rc-nat-logo{width:2.7em;height:1.8em;border-radius:.25em;overflow:hidden;border:.12em solid rgba(255,255,255,.92);box-shadow:0 .1em .4em rgba(0,0,0,.45);background:#3a4766;display:grid;place-items:center;color:#fff;font:700 .6em system-ui,sans-serif}
+.rc-nat-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.rc-club-logo{width:2.5em;height:2.5em;border-radius:50%;background:#fff;border:.1em solid rgba(255,255,255,.92);box-shadow:0 .1em .4em rgba(0,0,0,.45);display:grid;place-items:center;overflow:hidden;color:#0b2250;font:800 .62em system-ui,sans-serif}
+.rc-club-logo img{width:86%;height:86%;object-fit:contain}
+.rc-name{flex:1;text-align:center;font-size:1.55em;font-weight:var(--nw);font-style:var(--ns);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-num{flex:0 0 auto;min-width:2.6em;text-align:center;padding:.35em .5em;background:var(--numbg);color:var(--numink);font-size:1.2em;font-weight:700;border-radius:var(--numr)}
+.rc-photo{flex:1;position:relative;background:var(--photo);overflow:hidden}
+.rc-photo svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
+.rc-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.rc-stats{flex:0 0 14%;display:grid;grid-template-columns:repeat(5,1fr);background:var(--sbg);color:var(--sink);align-items:center;padding:0 .2em;gap:.15em}
+.rc-st{text-align:center;line-height:1.05;border:var(--stb);border-radius:.6em;padding:.25em 0;background:var(--stbg)}
+.rc-st:not(:last-child){border-right:var(--sep)}
+.rc-st small{display:block;font-size:.58em;font-weight:500}
+.rc-st b{font-size:1.55em;font-weight:700}
+.rc-foot{flex:0 0 10%;display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:0 .7em;background:var(--fbg);color:var(--fink);font-size:.8em}
+.rc-foot .rc-nat{display:flex;align-items:center;gap:.5em;font-weight:700;font-style:italic;font-size:1.2em}
+.rc-flag{display:inline-block;width:1.5em;height:1em;background:linear-gradient(90deg,#1b3a8c 33%,#fff 33% 66%,#d62839 66%);border-radius:.1em;border:1px solid rgba(0,0,0,.15)}
+.rc-foot .rc-pos{font-weight:700;font-size:1.25em}
+.rc-foot .rc-dev{font-style:italic;font-size:.95em;text-align:right;line-height:1.05;max-width:7em}
+.rc-stats.rc-pb{display:flex;justify-content:center;align-items:center;font-size:1.55em;font-weight:700;letter-spacing:.02em;text-align:center;padding:0 .4em;line-height:1.05}
+.rc-inf{flex:1;text-align:center;line-height:1.1;font-weight:700;font-size:1.15em}
+.rc-inf small{display:block;font-size:.65em;font-weight:500;opacity:.75}
+.rc-shine{position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 48%,transparent 60%);background-size:250% 100%;background-position:150% 0;animation:rc-shine 4.5s ease-in-out infinite;mix-blend-mode:soft-light;display:var(--rc-shine,none)}
+@keyframes rc-shine{0%,55%{background-position:150% 0}100%{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){.rc-shine{animation:none}}
+
+/* ---------- 1. commun ---------- */
+.rc-t-commun{--bw:.12em;--frame:#d5d9e3;--shadow:0 .3em .8em rgba(0,0,0,.18);--font:"Barlow Condensed","Arial Narrow",sans-serif;--head:#eef1f6;--hink:#0b2250;--nw:700;--ns:italic;--crest:#c8312f;--numbg:#0b2250;--numink:#fff;--numr:.2em 0 0 .2em;
+ --photo:radial-gradient(circle at 50% 30%,#4b6fc7,#1a2f6b 70%);--sbg:#0b2250;--sink:#fff;--stb:0;--stbg:transparent;--sep:1px solid rgba(255,255,255,.7);--fbg:#e6e8ee;--fink:#0b2250}
+/* ---------- 2. rare ---------- */
+.rc-t-rare{--bw:.3em;--frame:linear-gradient(135deg,#f4f7fb,#8d9bb5 40%,#e3e9f3 60%,#6f7e9c);--shadow:0 .3em 1em rgba(60,90,160,.45);--font:"Barlow Condensed","Arial Narrow",sans-serif;--head:linear-gradient(180deg,#14307a,#0b1f55);--hink:#eaf0ff;--nw:700;--ns:italic;--crest:#c8312f;--numbg:#d9e2f4;--numink:#0b2250;--numr:.3em;
+ --photo:radial-gradient(circle at 50% 25%,#7fa2ff,#1d3a88 55%,#0b1a45);--sbg:#0b1f55;--sink:#eaf0ff;--stb:1px solid #9fb2d9;--stbg:rgba(255,255,255,.06);--sep:1px solid #9fb2d9;--fbg:#c9d3e8;--fink:#0b1f55;--rc-shine:block}
+/* ---------- 3. épique ---------- */
+.rc-t-epique{--bw:.4em;--frame:linear-gradient(135deg,#f3d6ff,#9b4dff 35%,#4a1a9e 60%,#d8a6ff);--shadow:0 0 1.2em rgba(155,77,255,.75);--font:"Barlow Condensed","Arial Narrow",sans-serif;--head:linear-gradient(180deg,#2b0f5c,#180637);--hink:#f2e4ff;--nw:700;--ns:italic;--crest:#7b2cff;--numbg:linear-gradient(135deg,#e7c6ff,#a66bff);--numink:#2b0f5c;--numr:50%;
+ --photo:radial-gradient(circle at 50% 20%,#c18bff,#4c1fa8 50%,#14052f);--sbg:#180637;--sink:#f2e4ff;--stb:1px solid #b58cff;--stbg:rgba(155,77,255,.18);--sep:0;--fbg:linear-gradient(180deg,#3a1480,#240a55);--fink:#f2e4ff;--rc-shine:block}
+/* ---------- 4. légendaire ---------- */
+.rc-t-legendaire{--bw:.55em;--frame:linear-gradient(135deg,#fff1b0,#d9a21b 25%,#8a5a00 45%,#ffe27a 60%,#b07b0b 80%,#fff1b0);--shadow:0 0 1.4em rgba(255,200,60,.8);--font:"Cinzel","Palatino Linotype","Book Antiqua",Georgia,serif;--head:linear-gradient(180deg,#1a1405,#050403);--hink:#f6d77a;--nw:700;--ns:normal;--crest:linear-gradient(180deg,#1d3fae,#0b1f66);--numbg:radial-gradient(circle,#5a3b05,#241601);--numink:#f6d77a;--numr:50%;
+ --photo:radial-gradient(ellipse at 50% 15%,#fff3c4 0,#6fa0ff 22%,#1b2f8f 55%,#070b25 100%);--sbg:#050403;--sink:#f6d77a;--stb:.15em solid #d9a21b;--stbg:radial-gradient(#1b2a66,#070b22);--sep:0;--fbg:linear-gradient(180deg,#e9c14d,#b8860b);--fink:#1a1405;--rc-shine:block}
+.rc-t-legendaire .rc-name{font-size:1.3em;letter-spacing:.02em}
+.rc-t-legendaire .rc-num{border:.12em solid #d9a21b;aspect-ratio:1;display:grid;place-items:center;min-width:0;width:2.4em;padding:0}
+.rc-t-legendaire .rc-st{border-radius:1em}
+.rc-t-legendaire .rc-st small,.rc-t-legendaire .rc-foot{font-family:inherit}
+.rc-t-legendaire .rc-foot .rc-nat{font-style:normal}
+.rc-t-legendaire .rc-foot .rc-dev{font-weight:600}
+.rc-t-epique .rc-num{display:grid;place-items:center;aspect-ratio:1;min-width:0;width:2.4em;padding:0}
