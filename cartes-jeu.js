@@ -41,3 +41,15 @@ function hub() {
       Cartes.carteJeu(c, { largeur: 150, calme: true }) + '</div>';
   }).join('') + '</div>';
 }
+
+/* 4. Logos des clubs : lus dans la table Supabase « logos » (colonnes club et url) une fois les joueurs chargés */
+PRET.then(async function () {
+  const U = baseSupabase(), K = (typeof SUPABASE !== 'undefined' && SUPABASE.key) ? String(SUPABASE.key).trim() : '';
+  if (!U || !K || cleSecrete(K)) return;
+  const h = { apikey: K }; if (!K.startsWith('sb_')) h.Authorization = 'Bearer ' + K;
+  try {
+    const r = await fetch(U + '/rest/v1/logos?select=club,url&limit=1000', { headers: h });
+    if (r.ok) Cartes.definirLogos(await r.json());
+    else console.info('Logos de clubs non chargés (HTTP ' + r.status + ')');
+  } catch (e) { console.info('Logos de clubs non chargés', e); }
+});
