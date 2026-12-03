@@ -1,3 +1,5 @@
+/* Filet de sécurité : mêmes couleurs de base que index.html, au cas où ce bloc y aurait été abîmé */
+:root{--bg:#16262a;--card:#f3efe4;--ink:#1b2326;--blue:#2f6fe4;--red:#d9473b;--pitch:#3d8c4b}
 /* Cartes joueurs duelcards2 : 4 raretés (commun, rare, épique, légendaire).
    Toutes les classes commencent par rc- pour ne pas entrer en conflit avec le reste du jeu. */
 .rc-card,.rc-card *{box-sizing:border-box}
