@@ -3,6 +3,16 @@
      Cartes.definirLogos(lignesDeLaTableLogos);       // [{club:"...", url:"..."}, ...]
      element.innerHTML = Cartes.html(ligneDeJoueurs_v2, {largeur: 280});
    La largeur est en pixels : 280 (tirage), 190 (composition), 130 (match). */
+/* Charge automatiquement cartes.css (même dossier que ce fichier) : plus besoin de l'ajouter dans index.html */
+(function () {
+  if (document.getElementById("rc-css")) return;
+  var src = document.currentScript && document.currentScript.src;
+  var l = document.createElement("link");
+  l.id = "rc-css"; l.rel = "stylesheet";
+  l.href = (src ? src.replace(/cartes\.js(\?.*)?$/, "cartes.css") : "cartes.css") + "?v=3";
+  document.head.appendChild(l);
+})();
+
 (function () {
   // Seuils de rareté sur note_globale (à ajuster selon la répartition des joueurs)
   var SEUILS = [
