@@ -65,7 +65,7 @@ function validerLignes(lignes,debut){
   for(let n=1;n<=15;n++){const l=bruts.filter(b=>b.num===n).sort((a,b)=>sc(b)-sc(a));
     l.forEach((b,i)=>{let cum=0;const f=(i+.5)/l.length*tot;for(const k of wt){cum+=RARETES[k].w;if(f<=cum){rare[b.id]=k;break}}})}
   return{joueurs:bruts.map(b=>({id:b.id,nom:b.nom,num:b.num,poste:b.po[1],st:b.st,sp:smap[norm(b.sp)]||b.po[3],rar:rmap[norm(b.rar)]||rare[b.id],
-    age:ageDe(b.naiss),poids:parseInt(b.poids,10)||null,taille:tailleCm(b.taille),nat:b.nat,club:b.club,profil:b.profil,note:b.glob,photo:b.photo})),erreurs}}
+    age:ageDe(b.naiss),dn:b.naiss,poids:parseInt(b.poids,10)||null,taille:tailleCm(b.taille),nat:b.nat,club:b.club,profil:b.profil,note:b.glob,photo:b.photo})),erreurs}}
 function lireJoueurs(txt){const rows=parseCSV(txt);if(!rows.length)return{joueurs:[],erreurs:['Fichier vide.']};
   const head=rows[0];return validerLignes(rows.slice(1).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]]))),2)}
 /* exporte en CSV (ouvrable dans Excel / Google Sheets) */
