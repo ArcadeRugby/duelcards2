@@ -46,9 +46,15 @@
     (lignes || []).forEach(function (l) { if (l && l.club && l.url) LOGOS[norm(l.club)] = l.url; });
   }
 
+  function note(p) {
+    return Math.round(Number(p.note_globale != null ? p.note_globale : p.note) || 0);
+  }
+
+  // Rareté : celle du jeu (p.rar : commun, rare, epique, legendaire) si elle existe, sinon calculée sur la note
   function rarete(p) {
-    var n = Math.round(Number(p.note_globale) || 0);
-    for (var i = 0; i < SEUILS.length; i++) if (n >= SEUILS[i].min) return { t: SEUILS[i], n: n };
+    var n = note(p), i;
+    if (p.rar) for (i = 0; i < SEUILS.length; i++) if (SEUILS[i].id === p.rar) return { t: SEUILS[i], n: n };
+    for (i = 0; i < SEUILS.length; i++) if (n >= SEUILS[i].min) return { t: SEUILS[i], n: n };
   }
 
   function drapeau(pays) {
@@ -80,8 +86,9 @@
   }
 
   function infosPhysiques(p) {
+    var naiss = p.date_naissance || p.dn;
     var infos = [
-      ["Né le", dateFr(p.date_naissance)],
+      naiss ? ["Né le", dateFr(naiss)] : ["Âge", p.age ? p.age + " ans" : ""],
       ["Poids", p.poids ? p.poids + " kg" : ""],
       ["Taille", p.taille ? p.taille + " cm" : ""]
     ];
@@ -96,16 +103,16 @@
     var r = rarete(p), nom = String(p.nom || "");
     var taille = nom.length > 24 ? 0.9 : nom.length > 17 ? 1.2 : 1.55;
     var style = opts.largeur ? ' style="--rc-w:' + Number(opts.largeur) + 'px"' : "";
-    return '<div class="rc-card rc-t-' + r.t.id + '" data-rarete="' + r.t.id + '"' + style + '><div class="rc-in">' +
+    return '<div class="rc-card rc-t-' + r.t.id + (opts.calme ? " rc-calme" : "") + '" data-rarete="' + r.t.id + '"' + style + '><div class="rc-in">' +
       '<div class="rc-head"><div class="rc-name" style="font-size:' + taille + 'em">' + esc(nom) + '</div>' +
-      '<div class="rc-num">' + r.n + "</div></div>" +
+      '<div class="rc-num">' + (r.n || p.num || "") + "</div></div>" +
       '<div class="rc-photo">' + SILHOUETTE +
       (p.photo ? '<img src="' + esc(p.photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") +
-      '<div class="rc-side">' + drapeau(p.nationalite) + logoClub(p.club_actuel) + "</div></div>" +
+      '<div class="rc-side">' + drapeau(p.nationalite || p.nat) + logoClub(p.club_actuel || p.club) + "</div></div>" +
       '<div class="rc-stats rc-pb">' + esc(p.poste) + "</div>" +
       '<div class="rc-foot">' + infosPhysiques(p) + "</div>" +
       '</div><div class="rc-shine"></div></div>';
   }
 
-  window.Cartes = { html: html, definirLogos: definirLogos, rarete: rarete, seuils: SEUILS };
+  window.Cartes = { html: html, carteJeu: html, definirLogos: definirLogos, rarete: rarete, seuils: SEUILS };
 })();
