@@ -1,7 +1,7 @@
 /* ====== DUEL DE CARTES v2 : interface 100 % cartes, sans terrain ====== */
 (function(){
-const TOUTES=[...Array(15).keys()],ATTS=['pu','vi','te','pi'],DEFS=['pl','mo','an','co'],AFF=[...ATTS,...DEFS];
-const IC={Percussion:'💥',Duel:'⚡',Passe:'🏉',Conservation:'🛡️',PiedTactique:'🦶',PiedPression:'🎯',pl:'🧱',mo:'🌀',an:'👁️',co:'✊'};
+const TOUTES=[...Array(15).keys()],ATTS=['pu','vi','te','pi'],DEFS=['pl','mo','an','de'],AFF=[...ATTS,...DEFS];
+const IC={Percussion:'💥',Duel:'⚡',Passe:'🏉',Conservation:'🛡️',PiedTactique:'🦶',PiedPression:'🎯',pl:'🧱',mo:'🌀',an:'👁️',co:'✊',de:'🦘'};
 const coul=s=>s==='me'?(typeof COULEUR_ME==='string'?COULEUR_ME:'#2f6fe4'):'#d9473b';
 const rc=p=>(typeof RARETES!=='undefined'&&RARETES[p.rar])?RARETES[p.rar].c:null;
 OPT.pct=false;$('o-pct').checked=false;
@@ -125,5 +125,5 @@ play=function(choice){
   $('log').textContent='Duel : '+c.nom+' (attaque) contre '+d.nom+' (défense). '+$('log').textContent;
 };
 /* l'IA choisit sa posture selon les stats de son défenseur */
-aiDef=function(){const d=D();return pick({pl:10+3*d.st.pl,mo:10+3*d.st.mo,an:10+3*d.st.an,co:10+3*d.st.co})};
+aiDef=function(){const d=D();return pick({pl:10+3*d.st.pl,mo:10+3*d.st.mo,an:10+3*d.st.an,de:10+3*d.st.de})};
 })();
