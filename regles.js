@@ -1,9 +1,10 @@
-/* ====== RÈGLES DE DUEL v5 : différence de stats, contest, mêlée, touche ====== */
+/* ====== RÈGLES DE DUEL v5.1 : différence de stats, contest, mêlée, touche ====== */
 (function(){
 // posture qui contre pleinement chaque action
 const CONTRES={Percussion:['pl'],Duel:['mo'],Passe:['an'],PiedTactique:['de','an']};
-// coefficient sur la stat du défenseur quand sa posture n'est pas la bonne
-const COEF_HORS={pl:.75,mo:.5,an:.5,de:.5};
+// hors posture : le défenseur joue la stat naturelle de l'action (Percussion=Plaquage, Duel=Mobilité, Passe=Anticipation, Pied=meilleure de Détente/Anticipation), réduite par ce coefficient
+const NAT_STAT={Percussion:'pl',Duel:'mo',Passe:'an'};
+const COEF_HORS={Percussion:.75,Duel:.5,Passe:.5,PiedTactique:.5};
 const SPE_PTS=1.5,TROU_PTS=1.5,PRESS_PTS=1,GAIN_MAX=40;
 const ech=(c,d)=>Math.max(...CLES.map(k=>Math.max(c.st[k],d.st[k])))>10?10:1;
 const fmt=x=>Math.round(x*10)/10;
@@ -17,8 +18,10 @@ aiAtt=function(){const w={Percussion:30,Duel:15,Passe:25,PiedTactique:15};
 /* comparaison attaque / défense */
 const calc=(c,d,a,po)=>{const X=ATT[a],E=ech(c,d),nat=CONTRES[a].includes(po);
   const A=c.st[X.s]+(has(c,a)?SPE_PTS*E:0)-(S.press?PRESS_PTS*E:0);
-  const Dv=(d.st[po]+(has(d,po)?SPE_PTS*E:0)-(dis()?TROU_PTS*E:0))*(nat?1:COEF_HORS[po]);
-  return{A,Dv,diff:A-Dv,E,nat}};
+  const sd=k=>d.st[k]+(has(d,k)?SPE_PTS*E:0);                 // stat + bonus de spécialité
+  const sk=nat?po:(a==='PiedTactique'?(sd('de')>=sd('an')?'de':'an'):NAT_STAT[a]); // stat réellement utilisée
+  const Dv=(sd(sk)-(dis()?TROU_PTS*E:0))*(nat?1:COEF_HORS[a]);
+  return{A,Dv,diff:A-Dv,E,nat,sk}};
 pAtt=function(A,D,a,po){const r=calc(A,D,a,po);return cl(Math.round(50+5*r.diff/r.E),5,95)}; // indication affichée si l'option % est cochée
 const pTirage=k=>{const E=ech(k,k);return cl(Math.round((k.st.tb+(has(k,'tb')?SPE_PTS*E:0))*10/E),5,95)};
 
@@ -95,7 +98,7 @@ play=function(choice){
   const a=me?choice:aiAtt(),po=me?aiDef():choice,X=ATT[a];
   const prev={s:S.ball,i:S.ci},pd=S.ball==='me'?-1:1,cx=slot(prev).x;
   const r=calc(c,d,a,po),M=10/r.E;
-  let msg=`${c.nom} : ${LIB[a]} — la défense choisit « ${STATS[po]} »${r.nat?'':' (hors posture)'}. ${STATS[X.s]} ${fmt(r.A)} contre ${STATS[po]} ${fmt(r.Dv)}. `,flip=false,pass=false,sp=null;
+  let msg=`${c.nom} : ${LIB[a]} — la défense choisit « ${STATS[po]} »${r.nat?'':' (hors posture)'}. ${STATS[X.s]} ${fmt(r.A)} contre ${STATS[r.sk]} ${fmt(r.Dv)}. `,flip=false,pass=false,sp=null;
   S.hole=false;S.press=false;
   let nx=cx;if(X.kick)nx=R(15,85)/100;else if(r.diff>0)nx=cx+(a==='Percussion'?R(-4,4):(Math.random()<.5?-1:1)*R(10,20))/100;S.ax=cl(nx,.06,.94);
   if(r.diff>0){                                     // l'attaque l'emporte : la différence = mètres
@@ -119,6 +122,6 @@ play=function(choice){
 /* ---------- légende ---------- */
 const sec=document.querySelector('#s-match>section'),lg=document.createElement('div');
 lg.style.cssText='order:5;font-size:11.5px;opacity:.8;text-align:center;max-width:70ch';
-lg.innerHTML='<b>Postures</b> : 💥 Percussion ↔ 🧱 Plaquage · ⚡ Duel ↔ 🌀 Mobilité · 🏉 Passe ↔ 👁️ Anticipation · 🦶 Coup de pied ↔ 🦘 Détente ou 👁️ Anticipation.<br>Posture qui ne contre pas l\'action : stat du défenseur réduite (Plaquage ×0,75, autres ×0,5). Attaque plus forte = mètres gagnés ; défense plus forte = ballon récupéré si son Contest est supérieur, sinon pénalité ou en-avant.';
+lg.innerHTML='<b>Postures</b> : 💥 Percussion ↔ 🧱 Plaquage · ⚡ Duel ↔ 🌀 Mobilité · 🏉 Passe ↔ 👁️ Anticipation · 🦶 Coup de pied ↔ 🦘 Détente ou 👁️ Anticipation.<br>Posture qui ne contre pas l\'action : la défense joue quand même la stat qui contre cette action, réduite (Plaquage ×0,75, autres ×0,5). Attaque plus forte = mètres gagnés ; défense plus forte = ballon récupéré si son Contest est supérieur, sinon pénalité ou en-avant.';
 sec.appendChild(lg);
 })();
