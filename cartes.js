@@ -9,7 +9,7 @@
   var src = document.currentScript && document.currentScript.src;
   var l = document.createElement("link");
   l.id = "rc-css"; l.rel = "stylesheet";
-  l.href = (src ? src.replace(/cartes\.js(\?.*)?$/, "cartes.css") : "cartes.css") + "?v=3";
+  l.href = (src ? src.replace(/cartes\.js(\?.*)?$/, "cartes.css") : "cartes.css") + "?v=4";
   document.head.appendChild(l);
 })();
 
@@ -88,7 +88,8 @@
       (u ? '<img src="' + esc(u) + '" alt="" referrerpolicy="no-referrer" onerror="this.remove()">' : esc(ini)) + "</div>";
   }
 
-  var SILHOUETTE = '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice"><circle cx="50" cy="34" r="15" fill="rgba(255,255,255,.22)"/><path d="M12 100c2-26 16-40 38-40s36 14 38 40z" fill="rgba(255,255,255,.22)"/></svg>';
+  // Fond neutre : plus de silhouette (le fond est géré par --photo dans cartes.css)
+  var SILHOUETTE = "";
 
   function dateFr(d) {
     var s = String(d || "").slice(0, 10);
