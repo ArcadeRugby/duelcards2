@@ -36,16 +36,16 @@
 
 /* ---------- 1. commun ---------- */
 .rc-t-commun{--bw:.12em;--frame:#d5d9e3;--shadow:0 .3em .8em rgba(0,0,0,.18);--font:"Barlow Condensed","Arial Narrow",sans-serif;--head:#eef1f6;--hink:#0b2250;--nw:700;--ns:italic;--crest:#c8312f;--numbg:#0b2250;--numink:#fff;--numr:.2em 0 0 .2em;
- --photo:radial-gradient(circle at 50% 30%,#4b6fc7,#1a2f6b 70%);--sbg:#0b2250;--sink:#fff;--stb:0;--stbg:transparent;--sep:1px solid rgba(255,255,255,.7);--fbg:#e6e8ee;--fink:#0b2250}
+ --photo:linear-gradient(180deg,#e9ecf1,#c9ced8);--sbg:#0b2250;--sink:#fff;--stb:0;--stbg:transparent;--sep:1px solid rgba(255,255,255,.7);--fbg:#e6e8ee;--fink:#0b2250}
 /* ---------- 2. rare ---------- */
 .rc-t-rare{--bw:.3em;--frame:linear-gradient(135deg,#f4f7fb,#8d9bb5 40%,#e3e9f3 60%,#6f7e9c);--shadow:0 .3em 1em rgba(60,90,160,.45);--font:"Barlow Condensed","Arial Narrow",sans-serif;--head:linear-gradient(180deg,#14307a,#0b1f55);--hink:#eaf0ff;--nw:700;--ns:italic;--crest:#c8312f;--numbg:#d9e2f4;--numink:#0b2250;--numr:.3em;
- --photo:radial-gradient(circle at 50% 25%,#7fa2ff,#1d3a88 55%,#0b1a45);--sbg:#0b1f55;--sink:#eaf0ff;--stb:1px solid #9fb2d9;--stbg:rgba(255,255,255,.06);--sep:1px solid #9fb2d9;--fbg:#c9d3e8;--fink:#0b1f55;--rc-shine:block}
+ --photo:linear-gradient(180deg,#e6ecf8,#b9c6e0);--sbg:#0b1f55;--sink:#eaf0ff;--stb:1px solid #9fb2d9;--stbg:rgba(255,255,255,.06);--sep:1px solid #9fb2d9;--fbg:#c9d3e8;--fink:#0b1f55;--rc-shine:block}
 /* ---------- 3. épique ---------- */
 .rc-t-epique{--bw:.4em;--frame:linear-gradient(135deg,#f3d6ff,#9b4dff 35%,#4a1a9e 60%,#d8a6ff);--shadow:0 0 1.2em rgba(155,77,255,.75);--font:"Barlow Condensed","Arial Narrow",sans-serif;--head:linear-gradient(180deg,#2b0f5c,#180637);--hink:#f2e4ff;--nw:700;--ns:italic;--crest:#7b2cff;--numbg:linear-gradient(135deg,#e7c6ff,#a66bff);--numink:#2b0f5c;--numr:50%;
- --photo:radial-gradient(circle at 50% 20%,#c18bff,#4c1fa8 50%,#14052f);--sbg:#180637;--sink:#f2e4ff;--stb:1px solid #b58cff;--stbg:rgba(155,77,255,.18);--sep:0;--fbg:linear-gradient(180deg,#3a1480,#240a55);--fink:#f2e4ff;--rc-shine:block}
+ --photo:linear-gradient(180deg,#efe8f8,#cdbfe3);--sbg:#180637;--sink:#f2e4ff;--stb:1px solid #b58cff;--stbg:rgba(155,77,255,.18);--sep:0;--fbg:linear-gradient(180deg,#3a1480,#240a55);--fink:#f2e4ff;--rc-shine:block}
 /* ---------- 4. légendaire ---------- */
 .rc-t-legendaire{--bw:.55em;--frame:linear-gradient(135deg,#fff1b0,#d9a21b 25%,#8a5a00 45%,#ffe27a 60%,#b07b0b 80%,#fff1b0);--shadow:0 0 1.4em rgba(255,200,60,.8);--font:"Cinzel","Palatino Linotype","Book Antiqua",Georgia,serif;--head:linear-gradient(180deg,#1a1405,#050403);--hink:#f6d77a;--nw:700;--ns:normal;--crest:linear-gradient(180deg,#1d3fae,#0b1f66);--numbg:radial-gradient(circle,#5a3b05,#241601);--numink:#f6d77a;--numr:50%;
- --photo:radial-gradient(ellipse at 50% 15%,#fff3c4 0,#6fa0ff 22%,#1b2f8f 55%,#070b25 100%);--sbg:#050403;--sink:#f6d77a;--stb:.15em solid #d9a21b;--stbg:radial-gradient(#1b2a66,#070b22);--sep:0;--fbg:linear-gradient(180deg,#e9c14d,#b8860b);--fink:#1a1405;--rc-shine:block}
+ --photo:linear-gradient(180deg,#f6efd9,#dccb97);--sbg:#050403;--sink:#f6d77a;--stb:.15em solid #d9a21b;--stbg:radial-gradient(#1b2a66,#070b22);--sep:0;--fbg:linear-gradient(180deg,#e9c14d,#b8860b);--fink:#1a1405;--rc-shine:block}
 .rc-t-legendaire .rc-name{font-size:1.3em;letter-spacing:.02em}
 .rc-t-legendaire .rc-num{border:.12em solid #d9a21b;aspect-ratio:1;display:grid;place-items:center;min-width:0;width:2.4em;padding:0}
 .rc-t-legendaire .rc-st{border-radius:1em}
