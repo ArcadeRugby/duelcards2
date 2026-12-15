@@ -40,4 +40,5 @@ const bx=document.querySelector('#s-xv [data-go="car"]');if(bx){bx.dataset.go='m
 const finBase=fin;
 fin=function(msg){finBase(msg);const b=$('acts').querySelector('button');if(b&&MODE==='carriere')b.textContent='Retour au tirage de cartes'};
 $('b-quit').onclick=()=>{if(S&&!S.end&&!confirm('Quitter le match en cours ?'))return;if(S)S.end=true;go('menu')};
+window.pret=pret;  
 })();
