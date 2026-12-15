@@ -1,5 +1,8 @@
-/* ====== RÈGLES DE DUEL v5.1 : différence de stats, contest, mêlée, touche ====== */
+/* ====== RÈGLES DE DUEL v5.2 : différence de stats, contest, mêlée, touche ====== */
 (function(){
+/* durée du match : 15 actions par mi-temps = 1 action par joueur et par mi-temps */
+PAR_MI_TEMPS=15;
+$('o-dur').disabled=true; // le choix de durée dans les options est bloqué
 // posture qui contre pleinement chaque action
 const CONTRES={Percussion:['pl'],Duel:['mo'],Passe:['an'],PiedTactique:['de','an']};
 // hors posture : le défenseur joue la stat naturelle de l'action (Percussion=Plaquage, Duel=Mobilité, Passe=Anticipation, Pied=meilleure de Détente/Anticipation), réduite par ce coefficient
