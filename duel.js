@@ -78,7 +78,7 @@ function afficherMain(onPick,sel){
 function entete(){const me=S.ball==='me',zp=ZONES.find(z=>S.pos<=z[0])[1];
   $('t-half').textContent=(S.n<PAR_MI_TEMPS?'1re':'2e')+' mi-temps · action '+(S.n%PAR_MI_TEMPS+1)+'/'+PAR_MI_TEMPS;
   $('t-zone').textContent=(me?'Tu attaques':'Tu défends')+' · '+zp+' · '+(100-S.pos)+' m de l\'en-but';
-  $('t-state').textContent=dis()?'Défense désorganisée':'Défense organisée';$('t-state').className='tag'+(dis()?' warn':'')}
+  $('t-state').textContent='';$('t-state').className='tag'}
 
 /* ----- tu attaques : carte puis action, défenseur adverse caché ----- */
 function choisirAtt(i){S.ci=i;if(!S.diOK){S.di=tirage('ai',DEFS);S.diOK=true}actionsAtt()}
