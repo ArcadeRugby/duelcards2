@@ -1,4 +1,4 @@
-/* ====== RÈGLES DE DUEL v5.2 : différence de stats, contest, mêlée, touche ====== */
+/* ====== RÈGLES DE DUEL v5.3 : différence de stats, contest, mêlée, touche ====== */
 (function(){
 /* durée du match : 15 actions par mi-temps = 1 action par joueur et par mi-temps */
 PAR_MI_TEMPS=15;
@@ -8,9 +8,13 @@ const CONTRES={Percussion:['pl'],Duel:['mo'],Passe:['an'],PiedTactique:['de','an
 // hors posture : le défenseur joue la stat naturelle de l'action (Percussion=Plaquage, Duel=Mobilité, Passe=Anticipation, Pied=meilleure de Détente/Anticipation), réduite par ce coefficient
 const NAT_STAT={Percussion:'pl',Duel:'mo',Passe:'an'};
 const COEF_HORS={Percussion:.75,Duel:.5,Passe:.5,PiedTactique:.5};
-const SPE_PTS=1.5,TROU_PTS=1.5,PRESS_PTS=1,GAIN_MAX=40;
+const SPE_PTS=1.5,PRESS_PTS=1,GAIN_MAX=40;
 const ech=(c,d)=>Math.max(...CLES.map(k=>Math.max(c.st[k],d.st[k])))>10?10:1;
 const fmt=x=>Math.round(x*10)/10;
+
+/* plus de notion de défense organisée / désorganisée */
+const retarget0=retarget;retarget=function(){retarget0();S.late=false;S.hole=false};
+document.head.insertAdjacentHTML('beforeend','<style>#t-state:empty{display:none}</style>');
 
 /* actions et postures : 4 contre 4 (le Contest ne sert plus qu'à départager) */
 delete ATT.PiedPression;delete ATT.Conservation;LIB.PiedTactique='Coup de pied';
@@ -23,7 +27,7 @@ const calc=(c,d,a,po)=>{const X=ATT[a],E=ech(c,d),nat=CONTRES[a].includes(po);
   const A=c.st[X.s]+(has(c,a)?SPE_PTS*E:0)-(S.press?PRESS_PTS*E:0);
   const sd=k=>d.st[k]+(has(d,k)?SPE_PTS*E:0);                 // stat + bonus de spécialité
   const sk=nat?po:(a==='PiedTactique'?(sd('de')>=sd('an')?'de':'an'):NAT_STAT[a]); // stat réellement utilisée
-  const Dv=(sd(sk)-(dis()?TROU_PTS*E:0))*(nat?1:COEF_HORS[a]);
+  const Dv=sd(sk)*(nat?1:COEF_HORS[a]);
   return{A,Dv,diff:A-Dv,E,nat,sk}};
 pAtt=function(A,D,a,po){const r=calc(A,D,a,po);return cl(Math.round(50+5*r.diff/r.E),5,95)}; // indication affichée si l'option % est cochée
 const pTirage=k=>{const E=ech(k,k);return cl(Math.round((k.st.tb+(has(k,'tb')?SPE_PTS*E:0))*10/E),5,95)};
