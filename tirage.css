@@ -1,0 +1,152 @@
+/* tirage.css : écran de révélation des cartes (duelcards2) */
+
+.tir-racine {
+  --nuit: #0e1524;
+  --surface: #141d31;
+  --trait: #26334f;
+  --texte: #e8ecf3;
+  --discret: #94a1b8;
+  --lacet: #e8dcc0;
+  --commun: #8b98aa;
+  --peu-commun: #47b47a;
+  --rare: #3d8fe6;
+  --epique: #a463e8;
+  --legendaire: #f0b93a;
+  color: var(--texte);
+}
+
+.tir-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(6, 10, 18, 0.9);
+}
+
+.tir-fenetre {
+  width: min(1000px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--nuit);
+  border: 1px solid var(--trait);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.tir-titre { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.tir-compteur { margin: 0; color: var(--discret); font-size: 0.9rem; }
+
+.tir-grille {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--tw, 150px) + 8px), 1fr));
+  justify-items: center;
+  gap: 14px 10px;
+  padding: 8px 6px;
+}
+
+/* ---------- Carte ---------- */
+.tir-carte {
+  --c: var(--commun);
+  perspective: 800px;
+  width: var(--tw, 150px);
+  cursor: pointer;
+  border-radius: 12px;
+  transition: box-shadow 0.4s;
+}
+.tir-carte[data-rar="peu-commun"] { --c: var(--peu-commun); }
+.tir-carte[data-rar="rare"]       { --c: var(--rare); }
+.tir-carte[data-rar="epique"]     { --c: var(--epique); }
+.tir-carte[data-rar="legendaire"] { --c: var(--legendaire); }
+
+.tir-carte:focus-visible { outline: 2px solid #8fb5ff; outline-offset: 3px; }
+
+.tir-carte-int {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.tir-carte.revelee .tir-carte-int { transform: rotateY(180deg); }
+.tir-carte.init .tir-carte-int { transition: none; }
+
+.tir-dos,
+.tir-face {
+  border-radius: 12px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.tir-dos { position: absolute; inset: 0; overflow: hidden; }
+.tir-face { position: relative; }
+
+/* Dos : lacets de ballon de rugby */
+.tir-dos {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 9px, var(--lacet) 9px 11px) center / 26px 56% no-repeat,
+    linear-gradient(var(--lacet), var(--lacet)) center / 2px 56% no-repeat,
+    var(--surface);
+  border: 2px solid var(--trait);
+}
+
+.tir-face {
+  transform: rotateY(180deg);
+}
+
+/* Lueur après révélation */
+.tir-carte.revelee[data-rar="epique"],
+.tir-carte.revelee[data-rar="legendaire"] {
+  animation: tir-lueur 2.2s ease-in-out infinite;
+}
+@keyframes tir-lueur {
+  0%, 100% { box-shadow: 0 0 0 2px var(--c), 0 0 8px var(--c); }
+  50%      { box-shadow: 0 0 0 2px var(--c), 0 0 26px var(--c); }
+}
+
+/* ---------- Carte par défaut ---------- */
+.tir-fc { width: 100%; aspect-ratio: 5 / 7; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: #f1f3f7; color: #142038; }
+.tir-fc-photo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: linear-gradient(#d3d9e4, #aeb9cc);
+}
+.tir-fc-photo img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: bottom; }
+.tir-fc-bas { padding: 6px 6px 7px; text-align: center; line-height: 1.2; background: #142038; color: #fff; }
+.tir-fc-nom { font-weight: 700; font-size: 0.78rem; }
+.tir-fc-poste { font-size: 0.66rem; opacity: 0.8; }
+.tir-fc-rar { margin-top: 2px; font-size: 0.64rem; font-weight: 600; color: var(--c); }
+
+/* ---------- Boutons ---------- */
+.tir-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+.tir-resume { flex-basis: 100%; margin: 0; text-align: center; color: var(--discret); font-size: 0.9rem; }
+
+.tir-btn {
+  font: inherit;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 10px;
+  border: 1px solid #31456e;
+  background: #1a2742;
+  color: var(--texte);
+  cursor: pointer;
+}
+.tir-btn-tout { background: #2a6df4; border-color: #2a6df4; }
+.tir-btn:disabled { opacity: 0.45; cursor: default; }
+.tir-btn:focus-visible { outline: 2px solid #8fb5ff; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tir-carte-int { transition: none; }
+  .tir-carte.revelee[data-rar="epique"],
+  .tir-carte.revelee[data-rar="legendaire"] { animation: none; }
+}
