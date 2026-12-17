@@ -1,4 +1,4 @@
-/* ====== RÈGLES DE DUEL v5.3 : différence de stats, contest, mêlée, touche ====== */
+/* ====== RÈGLES DE DUEL v5.5 : différence de stats, contest, mêlée, touche ====== */
 (function(){
 /* durée du match : 15 actions par mi-temps = 1 action par joueur et par mi-temps */
 PAR_MI_TEMPS=15;
@@ -105,13 +105,13 @@ play=function(choice){
   const a=me?choice:aiAtt(),po=me?aiDef():choice,X=ATT[a];
   const prev={s:S.ball,i:S.ci},pd=S.ball==='me'?-1:1,cx=slot(prev).x;
   const r=calc(c,d,a,po),M=10/r.E;
-  let msg=`${c.nom} : ${LIB[a]} — la défense choisit « ${STATS[po]} »${r.nat?'':' (hors posture)'}. ${STATS[X.s]} ${fmt(r.A)} contre ${STATS[r.sk]} ${fmt(r.Dv)}. `,flip=false,pass=false,sp=null;
+  let msg=`${LIB[a]} — ${r.nat?'bonne défense !':'défense inefficace.'} `,flip=false,pass=false,sp=null;
   S.hole=false;S.press=false;
   let nx=cx;if(X.kick)nx=R(15,85)/100;else if(r.diff>0)nx=cx+(a==='Percussion'?R(-4,4):(Math.random()<.5?-1:1)*R(10,20))/100;S.ax=cl(nx,.06,.94);
   if(r.diff>0){                                     // l'attaque l'emporte : la différence = mètres
     const gain=cl(Math.round(r.diff*M),1,GAIN_MAX);
-    if(X.kick){S.pos=Math.min(S.pos+gain,97);flip=true;msg+=`Coup de pied : ${gain} m gagnés.`}
-    else{S.pos+=gain;msg+=`Réussi : +${gain} m.`;pass=a==='Passe'}
+    if(X.kick){S.pos=Math.min(S.pos+gain,97);flip=true;msg+=`${gain} m gagnés au pied.`}
+    else{S.pos+=gain;msg+=`${gain} m gagnés.`;pass=a==='Passe'}
   }else{                                            // la défense l'emporte : contest
     if(d.st.co>c.st.co){flip=true;msg+='Ballon récupéré par la défense !'}
     else if(Math.random()<.5){sp='pen';msg+='Faute de la défense : pénalité !'}
@@ -126,9 +126,13 @@ play=function(choice){
   S.n++;suite(msg);
 };
 
-/* ---------- légende ---------- */
-const sec=document.querySelector('#s-match>section'),lg=document.createElement('div');
-lg.style.cssText='order:5;font-size:11.5px;opacity:.8;text-align:center;max-width:70ch';
-lg.innerHTML='<b>Postures</b> : 💥 Percussion ↔ 🧱 Plaquage · ⚡ Duel ↔ 🌀 Mobilité · 🏉 Passe ↔ 👁️ Anticipation · 🦶 Coup de pied ↔ 🦘 Détente ou 👁️ Anticipation.<br>Posture qui ne contre pas l\'action : la défense joue quand même la stat qui contre cette action, réduite (Plaquage ×0,75, autres ×0,5). Attaque plus forte = mètres gagnés ; défense plus forte = ballon récupéré si son Contest est supérieur, sinon pénalité ou en-avant.';
+/* ---------- règles consultables (bouton) ---------- */
+document.head.insertAdjacentHTML('beforeend','<style>#regles summary{cursor:pointer;list-style:none;display:inline-block;padding:6px 16px;border:2px solid #b89b4a;border-radius:999px;background:linear-gradient(#f6efd8,#e1d6b5);color:#1b2326;font-weight:600;font-size:13px}#regles summary::-webkit-details-marker{display:none}#regles .rg{margin-top:8px;padding:8px 14px;background:#0006;border-radius:10px;text-align:left;line-height:1.45}#regles .rg p{margin:4px 0}</style>');
+const sec=document.querySelector('#s-match>section'),lg=document.createElement('details');
+lg.id='regles';lg.style.cssText='order:9;max-width:70ch;font-size:12.5px;text-align:center';
+lg.innerHTML='<summary>ℹ️ Règles du duel</summary><div class="rg">'+
+ '<p><b>Postures qui contrent</b> : 💥 Percussion ↔ 🧱 Plaquage · ⚡ Duel ↔ 🌀 Mobilité · 🏉 Passe ↔ 👁️ Anticipation · 🦶 Coup de pied ↔ 🦘 Détente ou 👁️ Anticipation.</p>'+
+ '<p><b>Mauvaise posture</b> : la défense joue quand même la stat qui contre l\'action, réduite (Plaquage ×0,75, autres ×0,5).</p>'+
+ '<p><b>Résultat</b> : attaque plus forte = mètres gagnés ; défense plus forte = ballon récupéré si son Contest est supérieur, sinon pénalité ou en-avant.</p></div>';
 sec.appendChild(lg);
 })();
