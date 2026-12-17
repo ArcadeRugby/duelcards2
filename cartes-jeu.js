@@ -7,7 +7,9 @@ card = function (p, side) {
   return '<div class="rcmatch ' + side + '">' + Cartes.carteJeu(p, { largeur: 150 }) + '</div>';
 };
 
-/* 2. Tirage : ouverture d'un booster, les cartes se retournent une à une */
+/* 2. Tirage : ouverture d'un booster.
+   Les cartes arrivent face cachée. Le joueur en révèle une à la fois (bouton « Révéler une carte »
+   ou clic sur la carte), ou toutes d'un coup avec « Révéler tout ». */
 function ouvrir(cartes, titre) {
   go('boost'); $('b-titre').textContent = titre;
   $('b-cards').innerHTML = cartes.map(function (c) {
@@ -15,12 +17,40 @@ function ouvrir(cartes, titre) {
       Cartes.carteJeu(c, { largeur: 200 }) + '</div></i></div>';
   }).join('');
   CAR.cartes.push(...cartes.map(c => c.id)); sauve();
+
   const b = $('b-btn'), els = [...document.querySelectorAll('#b-cards .carte')];
-  b.textContent = 'Révéler les cartes'; b.disabled = false;
-  b.onclick = () => {
-    b.disabled = true;
-    els.forEach((e, i) => setTimeout(() => e.classList.add('on'), i * 500));
-    setTimeout(() => { b.textContent = 'Continuer'; b.disabled = false; b.onclick = () => go('car'); }, els.length * 500 + 400);
+  const vues = els.map(() => false);
+  const restantes = () => vues.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+
+  // Bouton « Révéler tout » (créé ici, à côté du bouton principal)
+  const ancien = $('b-tout'); if (ancien) ancien.remove();
+  const tout = document.createElement('button');
+  tout.id = 'b-tout'; tout.type = 'button'; tout.className = b.className;
+  tout.textContent = 'Révéler tout'; tout.style.marginLeft = '8px';
+  b.after(tout);
+
+  function libelle() {
+    const n = restantes().length;
+    b.textContent = n > 1 ? 'Révéler une carte (' + n + ' restantes)' : 'Révéler la dernière carte';
+  }
+  function fin() {
+    tout.remove();
+    b.textContent = 'Continuer'; b.disabled = false; b.onclick = () => go('car');
+  }
+  function reveler(i) {
+    if (vues[i]) return;
+    vues[i] = true; els[i].classList.add('on');
+    if (restantes().length) { libelle(); return; }
+    b.disabled = tout.disabled = true;      // dernière carte : on laisse finir le retournement
+    setTimeout(fin, 700);
+  }
+
+  els.forEach((e, i) => { e.style.cursor = 'pointer'; e.onclick = () => reveler(i); });
+  b.disabled = false; tout.disabled = false; libelle();
+  b.onclick = () => { const r = restantes(); if (r.length) reveler(r[0]); };
+  tout.onclick = () => {
+    b.disabled = tout.disabled = true;
+    restantes().forEach((i, k) => setTimeout(() => reveler(i), k * 400));
   };
 }
 
