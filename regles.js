@@ -1,12 +1,12 @@
-/* ====== RÈGLES DE DUEL v5.5 : différence de stats, contest, mêlée, touche ====== */
+/* ====== RÈGLES DE DUEL v5.6 : différence de stats, contest, mêlée, touche ====== */
 (function(){
 /* durée du match : 15 actions par mi-temps = 1 action par joueur et par mi-temps */
 PAR_MI_TEMPS=15;
 $('o-dur').disabled=true; // le choix de durée dans les options est bloqué
 // posture qui contre pleinement chaque action
-const CONTRES={Percussion:['pl'],Duel:['mo'],Passe:['an'],PiedTactique:['de','an']};
-// hors posture : le défenseur joue la stat naturelle de l'action (Percussion=Plaquage, Duel=Mobilité, Passe=Anticipation, Pied=meilleure de Détente/Anticipation), réduite par ce coefficient
-const NAT_STAT={Percussion:'pl',Duel:'mo',Passe:'an'};
+const CONTRES={Percussion:['pl'],Duel:['mo'],Passe:['an'],PiedTactique:['de']};
+// hors posture : le défenseur joue la stat naturelle de l'action (Percussion=Plaquage, Duel=Mobilité, Passe=Anticipation, Pied=Détente), réduite par ce coefficient
+const NAT_STAT={Percussion:'pl',Duel:'mo',Passe:'an',PiedTactique:'de'};
 const COEF_HORS={Percussion:.75,Duel:.5,Passe:.5,PiedTactique:.5};
 const SPE_PTS=1.5,PRESS_PTS=1,GAIN_MAX=40;
 const ech=(c,d)=>Math.max(...CLES.map(k=>Math.max(c.st[k],d.st[k])))>10?10:1;
@@ -26,7 +26,7 @@ aiAtt=function(){const w={Percussion:30,Duel:15,Passe:25,PiedTactique:15};
 const calc=(c,d,a,po)=>{const X=ATT[a],E=ech(c,d),nat=CONTRES[a].includes(po);
   const A=c.st[X.s]+(has(c,a)?SPE_PTS*E:0)-(S.press?PRESS_PTS*E:0);
   const sd=k=>d.st[k]+(has(d,k)?SPE_PTS*E:0);                 // stat + bonus de spécialité
-  const sk=nat?po:(a==='PiedTactique'?(sd('de')>=sd('an')?'de':'an'):NAT_STAT[a]); // stat réellement utilisée
+  const sk=nat?po:NAT_STAT[a]; // stat réellement utilisée
   const Dv=sd(sk)*(nat?1:COEF_HORS[a]);
   return{A,Dv,diff:A-Dv,E,nat,sk}};
 pAtt=function(A,D,a,po){const r=calc(A,D,a,po);return cl(Math.round(50+5*r.diff/r.E),5,95)}; // indication affichée si l'option % est cochée
@@ -131,7 +131,7 @@ document.head.insertAdjacentHTML('beforeend','<style>#regles summary{cursor:poin
 const sec=document.querySelector('#s-match>section'),lg=document.createElement('details');
 lg.id='regles';lg.style.cssText='order:9;max-width:70ch;font-size:12.5px;text-align:center';
 lg.innerHTML='<summary>ℹ️ Règles du duel</summary><div class="rg">'+
- '<p><b>Postures qui contrent</b> : 💥 Percussion ↔ 🧱 Plaquage · ⚡ Duel ↔ 🌀 Mobilité · 🏉 Passe ↔ 👁️ Anticipation · 🦶 Coup de pied ↔ 🦘 Détente ou 👁️ Anticipation.</p>'+
+ '<p><b>Postures qui contrent</b> : 💥 Percussion ↔ 🧱 Plaquage · ⚡ Duel ↔ 🌀 Mobilité · 🏉 Passe ↔ 👁️ Anticipation · 🦶 Coup de pied ↔ 🦘 Détente.</p>'+
  '<p><b>Mauvaise posture</b> : la défense joue quand même la stat qui contre l\'action, réduite (Plaquage ×0,75, autres ×0,5).</p>'+
  '<p><b>Résultat</b> : attaque plus forte = mètres gagnés ; défense plus forte = ballon récupéré si son Contest est supérieur, sinon pénalité ou en-avant.</p></div>';
 sec.appendChild(lg);
