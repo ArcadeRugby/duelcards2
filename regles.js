@@ -1,13 +1,13 @@
-/* ====== RÈGLES DE DUEL v5.6 : différence de stats, contest, mêlée, touche ====== */
+/* ====== RÈGLES DE DUEL v5.7 : différence de stats, contest, mêlée, touche, jeu au pied sans défense ====== */
 (function(){
 /* durée du match : 15 actions par mi-temps = 1 action par joueur et par mi-temps */
 PAR_MI_TEMPS=15;
 $('o-dur').disabled=true; // le choix de durée dans les options est bloqué
-// posture qui contre pleinement chaque action
-const CONTRES={Percussion:['pl'],Duel:['mo'],Passe:['an'],PiedTactique:['de']};
-// hors posture : le défenseur joue la stat naturelle de l'action (Percussion=Plaquage, Duel=Mobilité, Passe=Anticipation, Pied=Détente), réduite par ce coefficient
-const NAT_STAT={Percussion:'pl',Duel:'mo',Passe:'an',PiedTactique:'de'};
-const COEF_HORS={Percussion:.75,Duel:.5,Passe:.5,PiedTactique:.5};
+// posture qui contre pleinement chaque action (aucune contre le coup de pied)
+const CONTRES={Percussion:['pl'],Duel:['mo'],Passe:['an']};
+// hors posture : le défenseur joue la stat naturelle de l'action (Percussion=Plaquage, Duel=Mobilité, Passe=Anticipation), réduite par ce coefficient
+const NAT_STAT={Percussion:'pl',Duel:'mo',Passe:'an'};
+const COEF_HORS={Percussion:.75,Duel:.5,Passe:.5};
 const SPE_PTS=1.5,PRESS_PTS=1,GAIN_MAX=40;
 const ech=(c,d)=>Math.max(...CLES.map(k=>Math.max(c.st[k],d.st[k])))>10?10:1;
 const fmt=x=>Math.round(x*10)/10;
@@ -16,9 +16,9 @@ const fmt=x=>Math.round(x*10)/10;
 const retarget0=retarget;retarget=function(){retarget0();S.late=false;S.hole=false};
 document.head.insertAdjacentHTML('beforeend','<style>#t-state:empty{display:none}</style>');
 
-/* actions et postures : 4 contre 4 (le Contest ne sert plus qu'à départager) */
+/* 4 actions contre 3 postures (le Contest ne sert plus qu'à départager) */
 delete ATT.PiedPression;delete ATT.Conservation;LIB.PiedTactique='Coup de pied';
-POST.splice(0,POST.length,'pl','mo','an','de');
+POST.splice(0,POST.length,'pl','mo','an');
 aiAtt=function(){const w={Percussion:30,Duel:15,Passe:25,PiedTactique:15};
   if(S.pos<25)w.PiedTactique+=40;if(S.pos>75){w.Percussion+=25;w.PiedTactique=0}return pick(w)};
 
@@ -29,7 +29,7 @@ const calc=(c,d,a,po)=>{const X=ATT[a],E=ech(c,d),nat=CONTRES[a].includes(po);
   const sk=nat?po:NAT_STAT[a]; // stat réellement utilisée
   const Dv=sd(sk)*(nat?1:COEF_HORS[a]);
   return{A,Dv,diff:A-Dv,E,nat,sk}};
-pAtt=function(A,D,a,po){const r=calc(A,D,a,po);return cl(Math.round(50+5*r.diff/r.E),5,95)}; // indication affichée si l'option % est cochée
+pAtt=function(A,D,a,po){if(!CONTRES[a])return 95;const r=calc(A,D,a,po);return cl(Math.round(50+5*r.diff/r.E),5,95)}; // indication affichée si l'option % est cochée
 const pTirage=k=>{const E=ech(k,k);return cl(Math.round((k.st.tb+(has(k,'tb')?SPE_PTS*E:0))*10/E),5,95)};
 
 /* ---------- écran spécial avec texte d'état libre ---------- */
@@ -104,14 +104,18 @@ play=function(choice){
   const me=S.ball==='me',c=C(),d=D();
   const a=me?choice:aiAtt(),po=me?aiDef():choice,X=ATT[a];
   const prev={s:S.ball,i:S.ci},pd=S.ball==='me'?-1:1,cx=slot(prev).x;
-  const r=calc(c,d,a,po),M=10/r.E;
-  let msg=`${LIB[a]} — ${r.nat?'bonne défense !':'défense inefficace.'} `,flip=false,pass=false,sp=null;
+  const auPied=!!X.kick;S.auPied=auPied; // lu par duel.js
+  const r=auPied?null:calc(c,d,a,po);
+  let msg=auPied?`${LIB[a]} — aucune défense possible. `:`${LIB[a]} — ${r.nat?'bonne défense !':'défense inefficace.'} `,flip=false,pass=false,sp=null;
   S.hole=false;S.press=false;
-  let nx=cx;if(X.kick)nx=R(15,85)/100;else if(r.diff>0)nx=cx+(a==='Percussion'?R(-4,4):(Math.random()<.5?-1:1)*R(10,20))/100;S.ax=cl(nx,.06,.94);
-  if(r.diff>0){                                     // l'attaque l'emporte : la différence = mètres
-    const gain=cl(Math.round(r.diff*M),1,GAIN_MAX);
-    if(X.kick){S.pos=Math.min(S.pos+gain,97);flip=true;msg+=`${gain} m gagnés au pied.`}
-    else{S.pos+=gain;msg+=`${gain} m gagnés.`;pass=a==='Passe'}
+  let nx=cx;if(auPied)nx=R(15,85)/100;else if(r.diff>0)nx=cx+(a==='Percussion'?R(-4,4):(Math.random()<.5?-1:1)*R(10,20))/100;S.ax=cl(nx,.06,.94);
+  if(auPied){                                       // coup de pied : stat du botteur ÷ 2, puis ballon à l'adversaire
+    const E=ech(c,c),g=Math.max(1,Math.round((c.st[X.s]+(has(c,a)?SPE_PTS*E:0))*5/E)),avant=S.pos;
+    S.pos=Math.min(S.pos+g,97);flip=true;
+    msg+=`${S.pos-avant} m gagnés au pied, ballon ${me?'à l\'adversaire':'pour toi'}.`;
+  }else if(r.diff>0){                               // l'attaque l'emporte : la différence = mètres
+    const gain=cl(Math.round(r.diff*10/r.E),1,GAIN_MAX);
+    S.pos+=gain;msg+=`${gain} m gagnés.`;pass=a==='Passe';
   }else{                                            // la défense l'emporte : contest
     if(d.st.co>c.st.co){flip=true;msg+='Ballon récupéré par la défense !'}
     else if(Math.random()<.5){sp='pen';msg+='Faute de la défense : pénalité !'}
@@ -131,7 +135,8 @@ document.head.insertAdjacentHTML('beforeend','<style>#regles summary{cursor:poin
 const sec=document.querySelector('#s-match>section'),lg=document.createElement('details');
 lg.id='regles';lg.style.cssText='order:9;max-width:70ch;font-size:12.5px;text-align:center';
 lg.innerHTML='<summary>ℹ️ Règles du duel</summary><div class="rg">'+
- '<p><b>Postures qui contrent</b> : 💥 Percussion ↔ 🧱 Plaquage · ⚡ Duel ↔ 🌀 Mobilité · 🏉 Passe ↔ 👁️ Anticipation · 🦶 Coup de pied ↔ 🦘 Détente.</p>'+
+ '<p><b>Postures qui contrent</b> : 💥 Percussion ↔ 🧱 Plaquage · ⚡ Duel ↔ 🌀 Mobilité · 🏉 Passe ↔ 👁️ Anticipation.</p>'+
+ '<p><b>🦶 Coup de pied</b> : aucune défense. Mètres gagnés = stat de jeu au pied ÷ 2 (bonus ★ compris), puis le ballon passe à l\'adversaire.</p>'+
  '<p><b>Mauvaise posture</b> : la défense joue quand même la stat qui contre l\'action, réduite (Plaquage ×0,75, autres ×0,5).</p>'+
  '<p><b>Résultat</b> : attaque plus forte = mètres gagnés ; défense plus forte = ballon récupéré si son Contest est supérieur, sinon pénalité ou en-avant.</p></div>';
 sec.appendChild(lg);
