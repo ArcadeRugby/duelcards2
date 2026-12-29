@@ -81,7 +81,7 @@ function entete(){const me=S.ball==='me',zp=ZONES.find(z=>S.pos<=z[0])[1];
   $('t-state').textContent='';$('t-state').className='tag'}
 
 /* ----- tu attaques : carte puis action, défenseur adverse caché ----- */
-function choisirAtt(i){S.ci=i;if(!S.diOK){S.di=tirage('ai',DEFS);S.diOK=true}actionsAtt()}
+function choisirAtt(i){S.ci=i;if(!S.diOK){S.di=tirage('ai',POST);S.diOK=true}actionsAtt()}
 function actionsAtt(){const c=C();
   $('c1').innerHTML=card(c,'me','att');$('c2').innerHTML=ph('?');afficherMain(choisirAtt,S.ci);
   $('hint').textContent=c.nom+' porte le ballon : choisis une action. Tu peux encore changer de carte.';
@@ -118,12 +118,18 @@ turn=function(){
 play=function(choice){
   if(S.busy||S.end)return;
   const c=C(),d=D(),b0=S.ball,ci=S.ci,di=S.di;
-  cacherMain();playBase(choice);
-  dispo('me');S.used[b0].add(ci);S.used[other(b0)].add(di);
-  $('c1').innerHTML=card(c,b0,'att');$('c2').innerHTML=card(d,other(b0),'def'); // la carte cachée est révélée
+  cacherMain();S.auPied=false;playBase(choice);
+  dispo('me');S.used[b0].add(ci);
+  $('c1').innerHTML=card(c,b0,'att');
+  if(S.auPied){ // coup de pied : pas de duel, le défenseur ne se fatigue pas
+    $('c2').innerHTML=ph('Pas de défense');
+  }else{
+    S.used[other(b0)].add(di);
+    $('c2').innerHTML=card(d,other(b0),'def'); // la carte cachée est révélée
+    $('log').textContent='Duel : '+c.nom+' (attaque) contre '+d.nom+' (défense). '+$('log').textContent;
+  }
   ordre(b0);jauge();mains();
-  $('log').textContent='Duel : '+c.nom+' (attaque) contre '+d.nom+' (défense). '+$('log').textContent;
 };
 /* l'IA choisit sa posture selon les stats de son défenseur */
-aiDef=function(){const d=D();return pick({pl:10+3*d.st.pl,mo:10+3*d.st.mo,an:10+3*d.st.an,de:10+3*d.st.de})};
+aiDef=function(){const d=D();return pick({pl:10+3*d.st.pl,mo:10+3*d.st.mo,an:10+3*d.st.an})};
 })();
