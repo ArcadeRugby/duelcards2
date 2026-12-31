@@ -42,11 +42,17 @@
     const o = document.querySelector('#s-menu [data-go="team"]'); if (o) o.click();
   });
   const bTirage = bouton('Tirage de cartes', 'mp-tirage', () => { $('b-car').click(); });
+  bouton('Match rapide', 'mp-rapide', async () => {
+    const c = await window.pret();
+    /* ton XV si ta collection existe, sinon 15 joueurs tirés dans la base ; aucune récompense */
+    MON_EQUIPE.splice(0, MON_EQUIPE.length, ...(c.depart > 0 ? team() : buildXV()));
+    MODE = 'direct'; ROLES = null; COULEUR_ME = c.club.couleur; go('match'); init();
+  });
   bouton('Compétitions', 'mp-comp', () => {
     const o = original(b => /comp[ée]tition/i.test(b.textContent));
     if (o) o.click(); else alert('Les compétitions sont en cours de chargement, réessaie dans un instant.');
   });
-  bouton('Ma collection', 'mp-coll', async () => { await window.pret(); rendu(); go('coll'); });
+  bouton('Ma collection', 'mp-coll', async () => { await window.pret(); champ = club = null; $('mc-q').value = ''; rendu(); go('coll'); });
 
   const note = document.createElement('p'); note.className = 'mp-note'; note.id = 'mp-note'; note.hidden = true;
   note.textContent = 'Aucun tirage disponible pour le moment.';
@@ -78,41 +84,79 @@
     };
   } catch (e) { console.info('hub non modifié', e); }
 
-  /* ---------- Écran « Ma collection » ---------- */
+  /* ---------- Écran « Ma collection » : championnat > club > joueurs ---------- */
+  /* Pour ajouter un championnat : une ligne avec le nom exact de ses clubs (colonne club_actuel) */
+  const CHAMPIONNATS = {
+    'Top 14': ['Section Paloise', 'Stade Toulousain', 'Union Bordeaux-Bègles', 'Montpellier Hérault Rugby', 'LOU Rugby',
+      'RC Toulon', 'Stade Rochelais', 'Aviron Bayonnais', 'ASM Clermont', 'Stade Français Paris', 'Racing 92',
+      'USA Perpignan', 'RC Vannes', 'Castres Olympique']
+  };
+  const AUTRES = 'Autres clubs';
+  const css = document.createElement('style');
+  css.textContent = `
+.mc-t{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.mc-t button{display:grid;gap:6px;text-align:left;padding:12px}
+.mc-p{height:7px;border-radius:4px;background:#0003;overflow:hidden}.mc-p i{display:block;height:100%;background:#e8c35a}
+.mc-g{display:flex;flex-wrap:wrap;gap:10px}
+.mc-vide{width:150px;aspect-ratio:5/7;border:2px dashed #ffffff44;border-radius:12px;background:#ffffff0d;color:#ffffff77;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:8px;font-size:13px}
+.mc-vide span{font-size:42px;filter:grayscale(1);opacity:.35}`;
+  document.head.appendChild(css);
+
   const sec = document.createElement('section');
   sec.className = 'screen'; sec.id = 's-coll';
-  sec.innerHTML = '<div class="page"><div><button class="ghost" id="mc-back" type="button">← Menu</button></div>' +
-    '<h2>Ma collection</h2>' +
+  sec.innerHTML = '<div class="page"><div><button class="ghost" id="mc-back" type="button">← Retour</button></div>' +
+    '<h2 id="mc-titre">Ma collection</h2>' +
     '<input id="mc-q" type="search" placeholder="Rechercher un joueur, un poste, un club…">' +
-    '<p class="note" id="mc-n"></p>' +
-    '<div class="cards" id="mc-liste" style="justify-content:flex-start"></div>' +
+    '<p class="note" id="mc-n"></p><div id="mc-liste"></div>' +
     '<div><button class="ghost" id="mc-reset" type="button">Recommencer ma collection</button></div></div>';
   $('s-menu').after(sec);
-  $('mc-back').onclick = () => go('menu');
+
+  let champ = null, club = null;
+  const cle = v => norm(v).replace(/[^a-z0-9]/g, '');
+  const champDe = p => Object.keys(CHAMPIONNATS).find(k => CHAMPIONNATS[k].some(c => cle(c) === cle(p.club))) || AUTRES;
+  const clubDe = p => (CHAMPIONNATS[champDe(p)] || []).find(c => cle(c) === cle(p.club)) || p.club || 'Sans club';
+
+  $('mc-back').onclick = () => {
+    if ($('mc-q').value) $('mc-q').value = ''; else if (club) club = null; else if (champ) champ = null; else return go('menu');
+    rendu();
+  };
   $('mc-reset').onclick = () => $('c-reset').click();
   $('mc-q').oninput = () => rendu();
 
-  let affichees = [];
   function rendu() {
-    const liste = $('mc-liste'), c = CAR;
-    if (!c || c.depart > 0 || !c.cartes || !c.cartes.length) {
-      affichees = []; liste.innerHTML = '';
-      $('mc-n').textContent = "Tu n'as pas encore de cartes : ouvre tes boosters dans « Tirage de cartes ».";
-      return;
-    }
-    const q = $('mc-q').value.trim().toLowerCase();
-    const tout = collection(), xv = idsXV();
-    affichees = tout.filter(p => !q || Object.values(p).some(v => typeof v === 'string' && v.toLowerCase().includes(q)));
-    $('mc-n').textContent = tout.length + ' carte' + (tout.length > 1 ? 's' : '') +
-      (q ? ' · ' + affichees.length + ' affichée' + (affichees.length > 1 ? 's' : '') : '');
-    liste.innerHTML = affichees.map((p, i) => {
-      const r = xv.indexOf(p.id);
-      return '<div class="rcwrap" data-i="' + i + '">' + (r >= 0 ? '<span class="badge">XV n°' + (r + 1) + '</span>' : '') +
-        Cartes.carteJeu(p, { largeur: 150, calme: true }) + '</div>';
-    }).join('');
+    const eues = new Set((CAR && CAR.cartes) || []), xv = CAR && CAR.depart > 0 ? [] : idsXV();
+    const q = cle($('mc-q').value);
+    const compte = l => l.filter(p => eues.has(p.id)).length;
+    const avance = l => compte(l) + ' / ' + l.length;
+    const tuiles = (groupes, attr) => '<div class="mc-t">' + groupes.map(([nom, l]) =>
+      '<button type="button" data-' + attr + '="' + escH(nom) + '"><b>' + escH(nom) + '</b><span>' + avance(l) + '</span>' +
+      '<span class="mc-p"><i style="display:block;width:' + (100 * compte(l) / (l.length || 1)) + '%"></i></span></button>').join('') + '</div>';
+    const grouper = (l, f) => { const m = new Map(); l.forEach(p => { const k = f(p); (m.get(k) || m.set(k, []).get(k)).push(p); });
+      return [...m].sort((a, b) => (a[0] === AUTRES) - (b[0] === AUTRES) || a[0].localeCompare(b[0], 'fr')); };
+    const cases = l => '<div class="mc-g">' + l.slice().sort((a, b) => a.num - b.num || a.nom.localeCompare(b.nom, 'fr')).map(p => {
+      if (!eues.has(p.id)) return '<div class="mc-vide"><span>👤</span><b>' + escH(p.nom) + '</b>' + escH(p.poste) + '</div>';
+      const r = xv.indexOf(p.id), n = CAR.cartes.filter(x => x === p.id).length;
+      return '<div class="rcwrap" data-id="' + escH(p.id) + '">' + (r >= 0 ? '<span class="badge">XV n°' + (r + 1) + '</span>' : '') +
+        Cartes.carteJeu(p, { largeur: 150, calme: true }) + (n > 1 ? '<div class="note">×' + n + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+
+    let titre = 'Ma collection', suivi = POOL, html;
+    if (q.length > 1) {
+      suivi = POOL.filter(p => [p.nom, p.poste, p.club].some(v => cle(v).includes(q)));
+      titre = 'Recherche'; html = cases(suivi.slice(0, 100));
+    } else if (club) {
+      suivi = POOL.filter(p => champDe(p) === champ && clubDe(p) === club); titre = club; html = cases(suivi);
+    } else if (champ) {
+      suivi = POOL.filter(p => champDe(p) === champ); titre = champ; html = tuiles(grouper(suivi, clubDe), 'club');
+    } else html = tuiles(grouper(POOL, champDe), 'champ');
+    $('mc-titre').textContent = titre;
+    $('mc-n').textContent = avance(suivi) + ' joueurs obtenus' + (q.length > 1 && suivi.length > 100 ? ' · 100 premiers affichés' : '');
+    $('mc-liste').innerHTML = html;
   }
   $('mc-liste').onclick = e => {
-    const w = e.target.closest('.rcwrap'); if (w && affichees[+w.dataset.i]) fiche(affichees[+w.dataset.i]);
+    const c = e.target.closest('[data-champ]'), k = e.target.closest('[data-club]'), w = e.target.closest('.rcwrap');
+    if (c) { champ = c.dataset.champ; rendu(); } else if (k) { club = k.dataset.club; rendu(); }
+    else if (w) fiche(POOL.find(p => String(p.id) === w.dataset.id));
   };
 
   /* Fiche d'un joueur : grande carte + stats */
@@ -121,9 +165,9 @@
   function fiche(p) {
     fermer();
     const stats = Object.entries(p.st || {}).filter(([, v]) => typeof v === 'number').map(([k, v]) => {
-      const l = k.replace(/_/g, ' '); 
+      const l = STATS[k] || k;
       return '<div class="mc-l"><span>' + l.charAt(0).toUpperCase() + l.slice(1) + '</span>' +
-        '<span class="bar"><i style="width:' + Math.max(0, Math.min(100, v)) + '%"></i></span><b>' + v + '</b></div>';
+        '<span class="bar"><i style="width:' + Math.max(0, Math.min(100, v * 10)) + '%"></i></span><b>' + v + '</b></div>';
     }).join('');
     const o = document.createElement('div');
     o.id = 'mc-fiche'; o.className = 'mc-ov';
